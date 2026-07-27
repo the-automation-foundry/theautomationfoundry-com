@@ -5,19 +5,26 @@ interface Props {
   pubDate: string;
   tags?: string[];
   slug: string;
+  draft?: boolean;
 }
 
-const { title, description, pubDate, tags = [], slug } = Astro.props;
+const { title, description, pubDate, tags = [], slug, draft = false } = Astro.props;
 const date = new Date(pubDate).toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
+  timeZone: 'UTC',
 });
 ---
 
 <article class="group border-b border-subtle py-8 first:pt-0 last:border-b-0">
   <a href={`/writing/${slug}`} class="block">
     <div class="flex flex-wrap items-center gap-3 mb-3">
+      {draft && (
+        <span class="text-xs uppercase tracking-wider px-2 py-0.5 rounded-full border border-dashed border-[var(--color-accent)] text-[var(--color-accent)]">
+          Draft
+        </span>
+      )}
       <time class="text-xs uppercase tracking-wider text-muted">{date}</time>
       {tags.map((tag) => (
         <span class="text-xs uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
@@ -25,7 +32,7 @@ const date = new Date(pubDate).toLocaleDateString('en-US', {
         </span>
       ))}
     </div>
-    <h3 class="text-xl md:text-2xl font-bold group-hover:text-[var(--color-accent)] transition-colors">
+    <h3 class="text-xl md:text-2xl font-medium group-hover:text-[var(--color-accent)] transition-colors">
       {title}
     </h3>
     {description && (

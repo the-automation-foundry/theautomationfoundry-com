@@ -1,25 +1,55 @@
 ---
+/**
+ * Branded aside for content. Semantic tones are derived from the Deep Current
+ * palette (Current for info, Copper for warnings) rather than stock UI colors.
+ * Used in Markdoc content as {% callout type="info" %}…{% /callout %}.
+ */
 interface Props {
   type?: 'info' | 'success' | 'warning' | 'error';
 }
 
 const { type = 'info' } = Astro.props;
 
-const styles = {
-  info: { emoji: 'ℹ️', bg: 'bg-blue-500/10', border: 'border-blue-500/30', text: 'text-blue-400' },
-  success: { emoji: '✅', bg: 'bg-green-500/10', border: 'border-green-500/30', text: 'text-green-400' },
-  warning: { emoji: '⚠️', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', text: 'text-yellow-400' },
-  error: { emoji: '🚫', bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400' },
+const labels: Record<string, string> = {
+  info: 'Note',
+  success: 'Worked',
+  warning: 'Careful',
+  error: 'Went wrong',
 };
-
-const s = styles[type];
 ---
 
-<aside class={`${s.bg} border ${s.border} rounded-lg p-4 my-6`}>
-  <div class="flex gap-3">
-    <span class="text-lg flex-shrink-0">{s.emoji}</span>
-    <div class={`${s.text} prose-sm`}>
-      <slot />
-    </div>
+<aside class={`callout callout-${type} not-prose my-8 rounded-lg px-5 py-4`}>
+  <p class="callout-label eyebrow mb-1.5">{labels[type]}</p>
+  <div class="callout-body text-[0.95rem] leading-relaxed [&_p]:my-2 first:[&_p]:mt-0 last:[&_p]:mb-0">
+    <slot />
   </div>
 </aside>
+
+<style>
+  .callout {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-primary-faint);
+  }
+  .callout-label {
+    color: var(--color-primary);
+  }
+  .callout-body {
+    color: var(--color-body);
+  }
+  :global(html.dark) .callout-body {
+    color: var(--color-text);
+  }
+
+  .callout-warning,
+  .callout-error {
+    background-color: var(--color-accent-faint);
+  }
+  .callout-warning .callout-label,
+  .callout-error .callout-label {
+    color: var(--color-accent-hover);
+  }
+  :global(html.dark) .callout-warning .callout-label,
+  :global(html.dark) .callout-error .callout-label {
+    color: var(--color-accent);
+  }
+</style>

@@ -3,7 +3,9 @@ import PostLayout from '../../layouts/PostLayout.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  // Drafts are visible in local dev for review, excluded from production builds.
+  const showDrafts = import.meta.env.DEV;
+  const posts = await getCollection('writing', ({ data }) => showDrafts || !data.draft);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -22,6 +24,9 @@ const { Content } = await render(post);
   image={post.data.image}
   imageAlt={post.data.imageAlt}
   tags={post.data.tags}
+  draft={post.data.draft}
+  applyPrompt={post.data.applyPrompt}
+  slug={post.id}
 >
   <Content />
 </PostLayout>

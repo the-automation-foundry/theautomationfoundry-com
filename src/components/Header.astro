@@ -1,11 +1,11 @@
 ---
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import Nav from './Nav.astro';
 
-// One-page launch (v1): nav stripped to just the logo + theme toggle.
-// To restore multi-page nav, uncomment the <Nav /> import + render below
-// and re-enable links in src/components/Nav.astro.
-// import Nav from './Nav.astro';
+// One-page launch (v1): nav renders in dev only, so the Writing section can be
+// reviewed locally without appearing in production. To go public, drop the
+// `import.meta.env.DEV` guard below and enable links in src/components/Nav.astro.
 ---
 
 <header class="w-full border-b border-subtle backdrop-blur-md sticky top-0 z-50" style="background: color-mix(in srgb, var(--color-bg) 88%, transparent);">
@@ -16,7 +16,7 @@ import ThemeToggle from './ThemeToggle.astro';
     </a>
 
     <div class="flex items-center gap-3">
-      {/* <Nav /> */}
+      {import.meta.env.DEV && <Nav />}
       <ThemeToggle />
     </div>
   </div>

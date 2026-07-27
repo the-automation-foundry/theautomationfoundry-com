@@ -1,21 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
+import SubscribeForm from '../../components/SubscribeForm.astro';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('writing', ({ data }) => !data.draft))
+// Drafts are visible in local dev for review, excluded from production builds.
+const showDrafts = import.meta.env.DEV;
+const posts = (await getCollection('writing', ({ data }) => showDrafts || !data.draft))
   .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
 ---
 
-<BaseLayout title="Writing" description="Thoughts on automation, technology, and building better systems.">
+<BaseLayout title="Writing" description="Short, honest notes from the workbench — AI technique in service of human thriving, written while the learning is still fresh.">
   <section class="py-20 md:py-28">
     <div class="max-w-3xl mx-auto px-6">
-      <p class="text-sm uppercase tracking-widest text-[var(--color-accent)] mb-4">Writing</p>
-      <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-6">
-        Ideas & Insights
-      </h1>
-      <p class="text-lg text-muted max-w-2xl">
-        Thoughts on automation, technology, and building systems that work.
+      <p class="eyebrow mb-4">Writing</p>
+      <h1 class="mb-6">Learning in public</h1>
+      <p class="lead max-w-2xl">
+        Short, honest notes from the workbench — what I'm actually fighting in my AI workflows,
+        what's working, and how it serves the thing that matters: people thriving in their work.
+        Each piece ends with a prompt you can take and apply to your own context.
       </p>
     </div>
   </section>
@@ -30,11 +33,16 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
             pubDate={post.data.pubDate}
             tags={post.data.tags}
             slug={post.id}
+            draft={post.data.draft}
           />
         ))
       ) : (
         <p class="text-muted">Posts coming soon.</p>
       )}
+
+      <div class="mt-16 border-t border-subtle pt-10">
+        <SubscribeForm context="writing-index" />
+      </div>
     </div>
   </section>
 </BaseLayout>

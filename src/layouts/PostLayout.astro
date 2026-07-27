@@ -1,5 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
 
 interface Props {
   title: string;
@@ -9,15 +11,30 @@ interface Props {
   image?: string;
   imageAlt?: string;
   tags?: string[];
+  draft?: boolean;
+  applyPrompt?: string;
+  slug?: string;
 }
 
-const { title, description, pubDate, updatedDate, image, imageAlt, tags = [] } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  image,
+  imageAlt,
+  tags = [],
+  draft = false,
+  applyPrompt,
+  slug,
+} = Astro.props;
 
 const formattedDate = pubDate
   ? new Date(pubDate).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     })
   : null;
 
@@ -26,6 +43,7 @@ const formattedUpdated = updatedDate
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     })
   : null;
 ---
@@ -44,6 +62,11 @@ const formattedUpdated = updatedDate
 
     <header class="max-w-3xl mx-auto px-6 mb-12">
       <div class="flex flex-wrap items-center gap-3 mb-6">
+        {draft && (
+          <span class="text-xs uppercase tracking-wider px-2 py-0.5 rounded-full border border-dashed border-[var(--color-accent)] text-[var(--color-accent)]">
+            Draft
+          </span>
+        )}
         {formattedDate && (
           <time class="text-sm uppercase tracking-wider text-muted">{formattedDate}</time>
         )}
@@ -53,17 +76,126 @@ const formattedUpdated = updatedDate
           </span>
         ))}
       </div>
-      <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">{title}</h1>
+      <h1 class="text-3xl md:text-4xl lg:text-5xl font-medium leading-tight">{title}</h1>
       {description && (
-        <p class="mt-4 text-lg text-muted">{description}</p>
+        <p class="lead mt-4 text-lg">{description}</p>
       )}
       {formattedUpdated && (
         <p class="mt-3 text-sm text-muted">Updated: {formattedUpdated}</p>
       )}
     </header>
 
-    <div class="max-w-3xl mx-auto px-6 prose prose-lg">
+    <div class="post-body max-w-3xl mx-auto px-6 prose prose-lg">
       <slot />
     </div>
+
+    {applyPrompt && (
+      <aside class="max-w-3xl mx-auto px-6 mt-16" aria-labelledby="apply-heading">
+        <div class="border-t border-subtle pt-10">
+          <p class="eyebrow mb-2">Take this and apply it</p>
+          <h2 id="apply-heading" class="text-xl md:text-2xl mb-3">Continue this in your own context</h2>
+          <p class="text-muted text-[0.95rem] leading-relaxed mb-6 max-w-xl">
+            Copy the prompt below into your AI chat of choice — it picks up where this piece
+            leaves off and helps you work out what it looks like in your world.
+          </p>
+          <div class="rounded-lg border border-subtle bg-surface overflow-hidden">
+            <div class="flex items-center justify-between gap-4 px-5 py-3 border-b border-subtle" style="background-color: var(--color-primary-faint);">
+              <span class="eyebrow">Copy-paste prompt</span>
+              <button
+                type="button"
+                class="copy-btn text-xs uppercase tracking-widest text-muted hover:text-[var(--color-accent)] transition-colors"
+                aria-label="Copy prompt to clipboard"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="apply-prompt-text whitespace-pre-wrap px-5 py-4 text-[0.9rem] leading-relaxed font-mono text-[var(--color-text)]">{applyPrompt}</pre>
+          </div>
+        </div>
+      </aside>
+    )}
+
+    <aside class="max-w-4xl mx-auto px-6 mt-16" aria-label="Stay in touch">
+      <div class="border-t border-subtle pt-10 grid gap-10 md:gap-8 md:grid-cols-[1fr_auto_1fr]">
+        <div>
+          <span class="path-numeral" aria-hidden="true">1</span>
+          <SubscribeForm context={slug ? `writing/${slug}` : 'writing'} />
+        </div>
+
+        <div class="flex md:flex-col items-center gap-3" aria-hidden="true">
+          <span class="flex-1 h-px md:h-auto md:w-px md:flex-1" style="background-color: var(--color-border);"></span>
+          <span class="text-xs uppercase tracking-widest text-muted">or</span>
+          <span class="flex-1 h-px md:h-auto md:w-px md:flex-1" style="background-color: var(--color-border);"></span>
+        </div>
+
+        <div>
+          <span class="path-numeral" aria-hidden="true">2</span>
+          <h2 id="respond-heading" class="text-xl md:text-2xl mb-3">Have a question or a pushback?</h2>
+          <p class="text-muted text-[0.95rem] leading-relaxed mb-6 max-w-xl">
+            No public comments here (yet) — but I read and answer every note. Tell me what this
+            brought up in your own work.
+          </p>
+          <ContactForm
+            context={slug ? `writing/${slug}` : 'writing'}
+            messagePlaceholder="A question, a pushback, a story from your own work…"
+            bare
+          />
+        </div>
+      </div>
+    </aside>
   </article>
+
+  <style>
+    .path-numeral {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--color-accent);
+      opacity: 0.6;
+      margin-bottom: 0.75rem;
+    }
+  </style>
 </BaseLayout>
+
+<script>
+  // Copy affordances: decorate code fences with a copy button, and wire up
+  // .copy-btn buttons inside prompt/apply blocks.
+  function copyWithFeedback(button: HTMLButtonElement, text: string) {
+    navigator.clipboard.writeText(text.trimEnd()).then(() => {
+      const original = button.textContent;
+      button.textContent = 'Copied';
+      button.classList.add('copied');
+      setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      const container = button.closest('.prompt-block, aside');
+      const target = container?.querySelector('.prompt-body, .apply-prompt-text');
+      if (target) copyWithFeedback(button, (target as HTMLElement).innerText);
+    });
+  });
+
+  document.querySelectorAll<HTMLPreElement>('.post-body pre').forEach((pre) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-frame';
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy-btn';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    button.addEventListener('click', () => {
+      copyWithFeedback(button, pre.innerText);
+    });
+    wrapper.appendChild(button);
+  });
+</script>

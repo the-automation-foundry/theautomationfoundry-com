@@ -12,6 +12,7 @@ const writing = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    applyPrompt: z.string().optional(),
   }),
 });
 

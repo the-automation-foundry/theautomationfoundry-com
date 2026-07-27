@@ -1,4 +1,18 @@
 ---
+interface Props {
+  /** Identifies where the message came from (e.g. a post slug). Always rendered so Netlify registers the field. */
+  context?: string;
+  /** Placeholder for the message field — tune to where the form appears. */
+  messagePlaceholder?: string;
+  /** Render without the card wrapper — fields sit directly on the page. */
+  bare?: boolean;
+}
+
+const {
+  context = '',
+  messagePlaceholder = "A few sentences about what you're working on…",
+  bare = false,
+} = Astro.props;
 ---
 
 <form
@@ -7,9 +21,13 @@
   data-netlify="true"
   netlify-honeypot="bot-field"
   action="/contact/success"
-  class="w-full space-y-6 p-8 md:p-10 rounded-xl border bg-surface border-subtle shadow-sm"
+  class:list={[
+    'w-full space-y-6',
+    !bare && 'p-8 md:p-10 rounded-xl border bg-surface border-subtle shadow-sm',
+  ]}
 >
   <input type="hidden" name="form-name" value="contact" />
+  <input type="hidden" name="context" value={context} />
   <p class="hidden">
     <label>Don't fill this out: <input name="bot-field" /></label>
   </p>
@@ -55,17 +73,11 @@
       required
       class="w-full px-4 py-3 rounded-md border bg-transparent text-inherit placeholder:opacity-50 focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all resize-y"
       style="border-color: var(--color-border); color: var(--color-text);"
-      placeholder="A few sentences about what you're working on…"
+      placeholder={messagePlaceholder}
     ></textarea>
   </div>
 
-  <button
-    type="submit"
-    class="px-6 py-3 rounded-md font-medium text-xs uppercase tracking-widest transition-colors text-white"
-    style="background-color: var(--color-accent);"
-    onmouseover="this.style.backgroundColor='var(--color-accent-hover)'"
-    onmouseout="this.style.backgroundColor='var(--color-accent)'"
-  >
+  <button type="submit" class="btn-accent">
     Send Message
   </button>
 </form>

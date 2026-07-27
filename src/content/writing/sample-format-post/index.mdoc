@@ -1,0 +1,41 @@
+---
+title: Sample Format Post
+description: A working demo of the post format — short and honest, with code, a prompt block, and an apply-it prompt at the end. Delete or repurpose before going public.
+pubDate: '2026-07-26'
+draft: true
+tags:
+  - Meta
+applyPrompt: |-
+  I just read a short piece about treating AI-workflow friction as a signal worth writing about instead of hiding. I want to try the same practice.
+
+  Ask me, one question at a time:
+  1. What did I fight with in my AI tooling this week?
+  2. What did I actually do about it (including the inelegant parts)?
+  3. What would I tell a colleague who hits the same wall tomorrow?
+
+  Then help me turn my answers into a 300-word "learning in public" note in my own voice — plain, specific, no expertise performance.
+---
+
+This is a demo post so the format can be reviewed locally. It's written in the register the section is for: short, specific, one real thing per post.
+
+## The shape of a post
+
+Something I was actually fighting this week. What I tried. What surprised me. Three to six hundred words, not a tutorial. The point isn't to present finished expertise — it's to leave a trail while the learning is fresh.
+
+Code shows up when it earns its place:
+
+```python
+# The fix was embarrassingly small — cap the gap, don't discard it.
+gap = min(gap_seconds, ACTIVE_GAP_CAP_SECONDS)
+active_time += gap
+```
+
+And prompts get their own kind of block, because a prompt isn't code — it's something you say:
+
+{% prompt %}
+Read this function and tell me what future-me will curse present-me for. Be specific: name the line, name the day it bites.
+{% /prompt %}
+
+## Why the ending matters
+
+Every post closes with the **Take this and apply it** block below — a copy-paste prompt that turns reading into doing. The reader takes it to their own AI chat, and the conversation continues in *their* context, not mine.

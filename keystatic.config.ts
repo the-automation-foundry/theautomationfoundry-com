@@ -1,4 +1,5 @@
 import { config, fields, collection } from '@keystatic/core';
+import { wrapper } from '@keystatic/core/content-components';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -6,7 +7,7 @@ export default config({
   storage: isProd
     ? {
         kind: 'github',
-        repo: { owner: 'OWNER', name: 'REPO' },
+        repo: { owner: 'the-automation-foundry', name: 'theautomationfoundry-com' },
       }
     : { kind: 'local' },
   collections: {
@@ -31,7 +32,39 @@ export default config({
           label: 'Tags',
           itemLabel: (props) => props.value,
         }),
-        content: fields.markdoc({ label: 'Content' }),
+        applyPrompt: fields.text({
+          label: 'Apply-it Prompt',
+          multiline: true,
+          description:
+            'Copy-paste prompt readers can take to their AI chat to apply this piece to their own context. Rendered as the "Take this further" block at the end of the post.',
+        }),
+        content: fields.markdoc({
+          label: 'Content',
+          components: {
+            prompt: wrapper({
+              label: 'Prompt',
+              description: 'A prompt shown as a styled, copyable block.',
+              schema: {
+                label: fields.text({ label: 'Label', defaultValue: 'Prompt' }),
+              },
+            }),
+            callout: wrapper({
+              label: 'Callout',
+              schema: {
+                type: fields.select({
+                  label: 'Type',
+                  options: [
+                    { label: 'Info', value: 'info' },
+                    { label: 'Success', value: 'success' },
+                    { label: 'Warning', value: 'warning' },
+                    { label: 'Error', value: 'error' },
+                  ],
+                  defaultValue: 'info',
+                }),
+              },
+            }),
+          },
+        }),
       },
     }),
     projects: collection({

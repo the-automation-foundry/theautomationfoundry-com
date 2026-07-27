@@ -1,0 +1,46 @@
+---
+/**
+ * Newsletter subscribe block. Bare content (heading + blurb + form) — the
+ * placement owns any framing (borders, columns, numerals). The form action
+ * is set in src/lib/newsletter.ts once, for every placement.
+ */
+import { NEWSLETTER } from '../lib/newsletter';
+
+interface Props {
+  /** Identifies where the signup came from (e.g. a post slug). */
+  context?: string;
+}
+
+const { context = '' } = Astro.props;
+---
+
+<div class="subscribe-block">
+  <h2 id={`subscribe-heading-${context || 'page'}`} class="text-xl md:text-2xl mb-3">Get the next note</h2>
+  <p class="text-muted text-[0.95rem] leading-relaxed mb-6 max-w-xl">
+    Short, honest notes on AI craft in service of human thriving — a few times a month,
+    straight from the workbench. No funnels, no drip sequences. Unsubscribe anytime.
+  </p>
+  <form
+    action={NEWSLETTER.action}
+    method="post"
+    target="_blank"
+    class="flex flex-col sm:flex-row gap-3 max-w-md"
+    aria-labelledby={`subscribe-heading-${context || 'page'}`}
+  >
+    {Object.entries(NEWSLETTER.hiddenFields(context)).map(([name, value]) => (
+      <input type="hidden" name={name} value={value} />
+    ))}
+    <label for={`subscribe-email-${context || 'page'}`} class="sr-only">Email address</label>
+    <input
+      type="email"
+      id={`subscribe-email-${context || 'page'}`}
+      name={NEWSLETTER.emailField}
+      required
+      autocomplete="email"
+      placeholder="you@example.com"
+      class="flex-1 min-w-0 px-4 py-3 rounded-md border bg-transparent text-inherit placeholder:opacity-50 focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all"
+      style="border-color: var(--color-border); color: var(--color-text);"
+    />
+    <button type="submit" class="btn-accent whitespace-nowrap">Subscribe</button>
+  </form>
+</div>
