@@ -48,9 +48,10 @@ Insert via the `+` component menu in Keystatic:
 
 ## Section visibility (current state: local-only)
 
-- The **Writing** nav link only renders in dev (`import.meta.env.DEV` in
-  `src/components/Nav.astro`). To take the section public, move
-  `{ href: '/writing', label: 'Writing' }` into the static `links` array.
+- The **Writing** nav link only renders in dev (`import.meta.env.DEV` guards in
+  `src/components/Header.astro` and `src/components/Nav.astro`). To take the section
+  public, move `{ href: '/writing', label: 'Writing' }` into the static `links` array
+  and drop the dev guard around `<Nav />` in the Header.
 - Until then, published (non-draft) posts do build in production but are unlinked.
   Keep everything as **Draft** if it shouldn't be reachable by URL at all.
 
@@ -61,11 +62,9 @@ native HTML form POSTing keylessly to Buttondown's `embed-subscribe` endpoint �
 script embeds, no API key in the page. Each signup is tagged with the page it came from
 (`writing/<slug>` or `writing-index`), so you can see which posts convert.
 
-One-time setup (form is inert until then):
-
-1. Create the account at buttondown.com (free to 100 subscribers, $9/mo after).
-2. Put your Buttondown username in `src/lib/newsletter.ts` (`USERNAME` constant).
-3. Done. Double opt-in is Buttondown's default — subscribers confirm by email.
+Setup is done: the `thefoundry` account is wired in `src/lib/newsletter.ts`
+(`USERNAME` constant). Double opt-in is Buttondown's default — subscribers confirm
+by email. Free to 100 subscribers, $9/mo after.
 
 Agent-driven workflows: Buttondown is API-first (full OpenAPI spec at
 docs.buttondown.com); a community MCP server exists (The-Focus-AI/buttondown-mcp).
