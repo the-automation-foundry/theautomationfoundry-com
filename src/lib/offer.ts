@@ -1,0 +1,38 @@
+// The operator-owned parts of the offer page: sections 3, 4 and 8, the proof
+// slots and the booking link. They live in src/content/offer.json, which the
+// Keystatic editor writes (Offer page), so nobody has to open an .astro file.
+//
+// An empty slot is left off the page. Nothing bracketed is ever printed.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+export interface OfferContent {
+  bookingUrl: string | null;
+  section3: { heading: string; body: string; optionsHeading: string; options: { title: string; body: string }[] };
+  section4: { heading: string; steps: { title: string; meta: string; body: string }[] };
+  proof: { heading: string; vignettes: string[]; testimonials: { quote: string; name: string; role: string }[] };
+  section8: { heading: string; opening: string; turn: string; middle: string; closing: string };
+}
+
+// OFFER_CONTENT points the build at another file. The ship gate's test uses it
+// to build the page from a filled fixture.
+const path = resolve(process.env.OFFER_CONTENT || 'src/content/offer.json');
+
+export const offer: OfferContent = JSON.parse(readFileSync(path, 'utf8'));
+
+const filled = (s: string | null | undefined): s is string => typeof s === 'string' && s.trim().length > 0;
+
+/** Split a multi-line field into paragraphs on blank lines. */
+export const paragraphs = (s: string | null | undefined): string[] =>
+  filled(s) ? s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [];
+
+export const bookingUrl: string | null = filled(offer.bookingUrl) ? offer.bookingUrl.trim() : null;
+
+export const vignettes = (offer.proof?.vignettes ?? []).filter(filled);
+export const testimonials = (offer.proof?.testimonials ?? []).filter((t) => filled(t?.quote) && filled(t?.name));
+export const hasProof = vignettes.length > 0 || testimonials.length > 0;
+
+// Operator marks show in local dev and on Netlify deploy previews, never in a
+// production build. The ship gate fails if one reaches the built site.
+export const showMarks: boolean =
+  import.meta.env.DEV || ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '');

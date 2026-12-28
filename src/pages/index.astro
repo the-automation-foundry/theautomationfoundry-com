@@ -3,15 +3,17 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
+import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
+import { offer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
 import nickProfile from '../nick-profile.jpg';
 
-// DRAFT 2 (2026-12-07) of the offer page. The copy follows the v1 positioning brief, which is
-// kept in a private repo. Square-bracketed text marks slots only Nick can fill.
-
-// TODO: replace with the Cal.com "Fit call" link once the event type exists
-// (60 min, $250 via Stripe, refund policy "Always").
-const BOOKING_URL = '#book';
+// Offer page. The copy follows the v1 positioning brief, which is kept in a private repo.
+// Sections 3, 4 and 8, the proof slots and the booking link are the operator's: they live in
+// src/content/offer.json and are edited in Keystatic (Offer page). An empty slot is left off
+// the page; `npm run check:ship` lists what is still open.
+const posts = await getCollection('writing', ({ data }) => !data.draft);
+const hasPosts = posts.length > 0;
 
 const structuredData = siteGraph({
   // Add your real profile URLs once you have them — empty arrays just skip emission.
@@ -38,9 +40,10 @@ const structuredData = siteGraph({
         I'm Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what's worth fixing first, build it with you, and leave you able to run it yourself.
       </p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href={BOOKING_URL} class="btn-accent">Book a fit call · $250, one hour</a>
-        <a href="#newsletter" class="text-sm underline underline-offset-4">Or get the newsletter</a>
+        {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
+        <a href="#newsletter" class="text-sm underline underline-offset-4">{bookingUrl ? 'Or get the newsletter' : 'Get the newsletter'}</a>
       </div>
+      {showMarks && !bookingUrl && <p data-operator-mark class="operator-mark">Booking link not set. The fit-call buttons and the closing section stay off the page until it is (Keystatic → Offer page → Fit-call booking link).</p>}
     </div>
   </section>
 
@@ -60,76 +63,73 @@ const structuredData = siteGraph({
     </div>
   </section>
 
-  <!-- ─── 3. How I see it ─── -->
+  <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
   <section class="border-t border-subtle">
     <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-8">Every system either removes entropy or adds it.</h2>
-      <p class="mb-4">
-        Most AI rollouts add it: more output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that. What does is finding the one place where a small, well-built move takes work off people's plates and keeps paying off, then building the next move on top of it.
-      </p>
-      <p class="mb-12">
-        A lot of what gets built along the way is scaffolding that will be thrown away, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper.
-      </p>
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
+      <h2 class="mb-8">{offer.section3.heading}</h2>
+      {paragraphs(offer.section3.body).map((p, i, all) => (
+        <p class={i === all.length - 1 ? 'mb-12' : 'mb-4'}>{p}</p>
+      ))}
 
-      <h3 class="mb-6">The options you probably have</h3>
-      <dl class="space-y-6">
-        <div>
-          <dt class="font-semibold mb-1">Keep going as you are.</dt>
-          <dd>It's free and already underway, but nobody owns it and the results stay uneven.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-1">Hand it to your ops lead.</dt>
-          <dd>They know the business better than anyone, but it lands on top of their day job, with no one senior to check the hard calls with.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-1">Work it out yourself.</dt>
-          <dd>There's a new tool every week and a video for each one. The hard part is knowing where to start, how to avoid a dead end, and how to judge security, cost, and whether your team can actually share it.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-1">Hire an AI agency.</dt>
-          <dd>They'll ship something. You may not know who built it, whether it was worth the markup, or whether you can run it once they've gone.</dd>
-        </div>
-      </dl>
+      {offer.section3.options.length > 0 && (
+        <>
+          <h3 class="mb-6">{offer.section3.optionsHeading}</h3>
+          <dl class="space-y-6">
+            {offer.section3.options.map((option) => (
+              <div>
+                <dt class="font-semibold mb-1">{option.title}</dt>
+                <dd>{option.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
     </div>
   </section>
 
-  <!-- ─── 4. How we'd work together ─── -->
+  <!-- ─── 4. How we'd work together (operator-owned: src/content/offer.json) ─── -->
   <section class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
     <div class="max-w-4xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-10">How we'd work together</h2>
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
+      <h2 class="mb-10">{offer.section4.heading}</h2>
       <ol class="grid gap-8 md:grid-cols-3">
-        <li>
-          <h3 class="mb-2">A fit call</h3>
-          <p class="text-sm mb-3" style="color: var(--color-body-light);">$250 · one hour</p>
-          <p>We talk through what's going on, why now, and whether I'm the right person for it. If we go further, the $250 comes off the next step.</p>
-        </li>
-        <li>
-          <h3 class="mb-2">Next Move</h3>
-          <p class="text-sm mb-3" style="color: var(--color-body-light);">$3,000 · two weeks · four sessions</p>
-          <p>We start with the whole business, find the one area where a change would matter most, and make the first move concrete: a working prototype you can use or react to, along with the findings and a short guide to using it.</p>
-        </li>
-        <li>
-          <h3 class="mb-2">Your call</h3>
-          <p class="text-sm mb-3" style="color: var(--color-body-light);">Three paths</p>
-          <p>Carry it forward yourself, have me build it at a fixed price we agree up front, or keep me on to make the next moves with you. Doing it yourself is a good outcome, and if you don't need me, I'll say so.</p>
-        </li>
+        {offer.section4.steps.map((step) => (
+          <li>
+            <h3 class="mb-2">{step.title}</h3>
+            <p class="text-sm mb-3" style="color: var(--color-body-light);">{step.meta}</p>
+            <p>{step.body}</p>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
 
-  <!-- ─── 5. Work I've done (placeholders until the proof decisions are made) ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-8">Work I've done</h2>
-      <div class="space-y-6">
-        <p>[Vignette: the operating system I run the Foundry on. What it does day to day, and, as part of it, the automations that run our home. Two or three sentences, with one concrete result.]</p>
-        <p>[Vignette: a subscription business, anonymized. What I did across its systems, and the outcome in the owner's terms, quoted only from a verbatim source.]</p>
-        <p>[Vignette: client work building websites on a framework where each build costs less than the last, with figures only if the client agrees to them being cited.]</p>
-        <p>[Testimonial 1 · name, role] &nbsp; [Testimonial 2 · name, role] &nbsp; [Testimonial 3 · name, role]</p>
-        <p><a href="/writing" class="underline underline-offset-4">Read how I think</a></p>
+  <!-- ─── 5. Work I've done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
+  {hasProof && (
+    <section class="border-t border-subtle">
+      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+        <h2 class="mb-8">{offer.proof.heading}</h2>
+        <div class="space-y-6">
+          {vignettes.map((v) => paragraphs(v).map((p) => <p>{p}</p>))}
+          {testimonials.map((t) => (
+            <figure>
+              <blockquote><p>{t.quote}</p></blockquote>
+              <figcaption class="text-sm mt-2" style="color: var(--color-body-light);">{t.name}{t.role && `, ${t.role}`}</figcaption>
+            </figure>
+          ))}
+          {hasPosts && <p><a href="/writing" class="underline underline-offset-4">Read how I think</a></p>}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+  {showMarks && !hasProof && (
+    <section class="border-t border-subtle">
+      <div class="max-w-3xl mx-auto px-6 py-10">
+        <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I've done" is off the page until it has one vignette or testimonial.</p>
+      </div>
+    </section>
+  )}
 
   <!-- ─── 6. Who this is for ─── -->
   <section class="border-t border-subtle">
@@ -154,10 +154,11 @@ const structuredData = siteGraph({
     </div>
   </section>
 
-  <!-- ─── 8. About me (draft built on the existing story; the turning point is Nick's to write) ─── -->
+  <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
   <section class="border-t border-subtle">
     <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-8">Hi, I'm Nick.</h2>
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 8: about you. It starts as draft 2.</p>}
+      <h2 class="mb-8">{offer.section8.heading}</h2>
       <figure class="float-right ml-5 mb-3 w-32 md:ml-12 md:mb-6 md:w-44">
         <Image
           src={nickProfile}
@@ -170,33 +171,26 @@ const structuredData = siteGraph({
           style="border-color: var(--color-border);"
         />
       </figure>
-      <p class="mb-4">
-        When I was a kid, my dad taught me to program a code-guessing game. A little later, my scoutmaster helped me build my first HTML website. I've loved working with computers ever since, but more than that I've loved living in the seams of things: form and function, intuition and logic, human and machine.
-      </p>
-      <p class="mb-4">
-        [The turn: one specific moment, as the dad of a young family, when you saw what hurry was costing. Where you were, what your hands and eyes were doing, and what you believed one second before it and one second after.]
-      </p>
-      <p class="mb-4">
-        I do a lot of thinking, sometimes to a fault. It's a running family joke, to the point that my wife bought me a t-shirt that says, "Hold on, let me overthink this."
-      </p>
-      <p class="mb-4">
-        But I've come to believe hurry is toxic, and that there's a place for thoughtfulness in an era of instant, questionable solutions and constant pressure to go faster and do more. That's the kind of craftsman of technology I try to be: modern tools, built with old-fashioned standards.
-      </p>
-      <p>
-        [One closing line: what you came to see, in the first person.]
-      </p>
+      <p class="mb-4">{offer.section8.opening}</p>
+      {paragraphs(offer.section8.turn).map((p) => <p class="mb-4">{p}</p>)}
+      {showMarks && paragraphs(offer.section8.turn).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · the turn: one specific moment. Off the page while empty.</p>}
+      {paragraphs(offer.section8.middle).map((p) => <p class="mb-4">{p}</p>)}
+      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
+      {showMarks && paragraphs(offer.section8.closing).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · one closing line. Off the page while empty.</p>}
       <div class="clear-both"></div>
     </div>
   </section>
 
-  <!-- ─── 9. Closing ─── -->
-  <section id="book" class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-4">Start with one hour.</h2>
-      <p class="mb-8">A fit call is $250, credited toward Next Move if we go further.</p>
-      <a href={BOOKING_URL} class="btn-accent">Book a fit call</a>
-    </div>
-  </section>
+  <!-- ─── 9. Closing (off the page until the booking link is set) ─── -->
+  {bookingUrl && (
+    <section id="book" class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
+      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+        <h2 class="mb-4">Start with one hour.</h2>
+        <p class="mb-8">A fit call is $250, credited toward Next Move if we go further.</p>
+        <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a>
+      </div>
+    </section>
+  )}
 
   <section id="contact" class="border-t border-subtle">
     <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">

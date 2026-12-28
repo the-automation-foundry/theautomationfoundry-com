@@ -1,4 +1,4 @@
-import { config, fields, collection } from '@keystatic/core';
+import { config, fields, collection, singleton } from '@keystatic/core';
 import { wrapper } from '@keystatic/core/content-components';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -10,6 +10,83 @@ export default config({
         repo: { owner: 'the-automation-foundry', name: 'theautomationfoundry-com' },
       }
     : { kind: 'local' },
+  singletons: {
+    offer: singleton({
+      label: 'Offer page',
+      path: 'src/content/offer',
+      format: { data: 'json' },
+      schema: {
+        bookingUrl: fields.url({
+          label: 'Fit-call booking link',
+          description: 'The Cal.com event link. While this is empty the fit-call buttons stay off the page.',
+        }),
+        section3: fields.object(
+          {
+            heading: fields.text({ label: 'Heading' }),
+            body: fields.text({ label: 'Body', multiline: true, description: 'Leave a blank line between paragraphs.' }),
+            optionsHeading: fields.text({ label: 'Options heading' }),
+            options: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Option' }),
+                body: fields.text({ label: 'What it costs you', multiline: true }),
+              }),
+              { label: 'Options', itemLabel: (props) => props.fields.title.value },
+            ),
+          },
+          { label: 'Section 3: How I see it' },
+        ),
+        section4: fields.object(
+          {
+            heading: fields.text({ label: 'Heading' }),
+            steps: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Step' }),
+                meta: fields.text({ label: 'Price and length' }),
+                body: fields.text({ label: 'Body', multiline: true }),
+              }),
+              { label: 'Steps', itemLabel: (props) => props.fields.title.value },
+            ),
+          },
+          { label: "Section 4: How we'd work together" },
+        ),
+        proof: fields.object(
+          {
+            heading: fields.text({ label: 'Heading' }),
+            vignettes: fields.array(fields.text({ label: 'Vignette', multiline: true }), {
+              label: 'Vignettes',
+              itemLabel: (props) => props.value.slice(0, 60),
+            }),
+            testimonials: fields.array(
+              fields.object({
+                quote: fields.text({ label: 'Quote', multiline: true }),
+                name: fields.text({ label: 'Name' }),
+                role: fields.text({ label: 'Role' }),
+              }),
+              { label: 'Testimonials', itemLabel: (props) => props.fields.name.value },
+            ),
+          },
+          {
+            label: "Section 5: Work I've done",
+            description: 'The whole section stays off the page until there is at least one vignette or testimonial.',
+          },
+        ),
+        section8: fields.object(
+          {
+            heading: fields.text({ label: 'Heading' }),
+            opening: fields.text({ label: 'Opening', multiline: true }),
+            turn: fields.text({
+              label: 'The turn',
+              multiline: true,
+              description: 'One specific moment. Left off the page while empty.',
+            }),
+            middle: fields.text({ label: 'Middle', multiline: true, description: 'Leave a blank line between paragraphs.' }),
+            closing: fields.text({ label: 'Closing line', multiline: true, description: 'Left off the page while empty.' }),
+          },
+          { label: 'Section 8: About me' },
+        ),
+      },
+    }),
+  },
   collections: {
     writing: collection({
       label: 'Writing',

@@ -1,0 +1,58 @@
+{
+  "bookingUrl": "",
+  "section3": {
+    "heading": "Every system either removes entropy or adds it.",
+    "body": "Most AI rollouts add it: more output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that. What does is finding the one place where a small, well-built move takes work off people's plates and keeps paying off, then building the next move on top of it.\n\nA lot of what gets built along the way is scaffolding that will be thrown away, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper.",
+    "optionsHeading": "The options you probably have",
+    "options": [
+      {
+        "title": "Keep going as you are.",
+        "body": "It's free and already underway, but nobody owns it and the results stay uneven."
+      },
+      {
+        "title": "Hand it to your ops lead.",
+        "body": "They know the business better than anyone, but it lands on top of their day job, with no one senior to check the hard calls with."
+      },
+      {
+        "title": "Work it out yourself.",
+        "body": "There's a new tool every week and a video for each one. The hard part is knowing where to start, how to avoid a dead end, and how to judge security, cost, and whether your team can actually share it."
+      },
+      {
+        "title": "Hire an AI agency.",
+        "body": "They'll ship something. You may not know who built it, whether it was worth the markup, or whether you can run it once they've gone."
+      }
+    ]
+  },
+  "section4": {
+    "heading": "How we'd work together",
+    "steps": [
+      {
+        "title": "A fit call",
+        "meta": "$250 · one hour",
+        "body": "We talk through what's going on, why now, and whether I'm the right person for it. If we go further, the $250 comes off the next step."
+      },
+      {
+        "title": "Next Move",
+        "meta": "$3,000 · two weeks · four sessions",
+        "body": "We start with the whole business, find the one area where a change would matter most, and make the first move concrete: a working prototype you can use or react to, along with the findings and a short guide to using it."
+      },
+      {
+        "title": "Your call",
+        "meta": "Three paths",
+        "body": "Carry it forward yourself, have me build it at a fixed price we agree up front, or keep me on to make the next moves with you. Doing it yourself is a good outcome, and if you don't need me, I'll say so."
+      }
+    ]
+  },
+  "proof": {
+    "heading": "Work I've done",
+    "vignettes": [],
+    "testimonials": []
+  },
+  "section8": {
+    "heading": "Hi, I'm Nick.",
+    "opening": "When I was a kid, my dad taught me to program a code-guessing game. A little later, my scoutmaster helped me build my first HTML website. I've loved working with computers ever since, but more than that I've loved living in the seams of things: form and function, intuition and logic, human and machine.",
+    "turn": "",
+    "middle": "I do a lot of thinking, sometimes to a fault. It's a running family joke, to the point that my wife bought me a t-shirt that says, \"Hold on, let me overthink this.\"\n\nBut I've come to believe hurry is toxic, and that there's a place for thoughtfulness in an era of instant, questionable solutions and constant pressure to go faster and do more. That's the kind of craftsman of technology I try to be: modern tools, built with old-fashioned standards.",
+    "closing": ""
+  }
+}
