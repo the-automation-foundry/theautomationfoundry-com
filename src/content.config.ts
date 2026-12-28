@@ -16,18 +16,4 @@ const writing = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ pattern: '**/*.mdoc', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    date: z.string(),
-    image: z.string().optional(),
-    imageAlt: z.string().optional(),
-    url: z.string().optional(),
-    tags: z.array(z.string()).default([]),
-    featured: z.boolean().default(false),
-  }),
-});
-
-export const collections = { writing, projects };
+export const collections = { writing };

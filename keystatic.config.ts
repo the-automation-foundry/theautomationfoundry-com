@@ -67,29 +67,5 @@ export default config({
         }),
       },
     }),
-    projects: collection({
-      label: 'Projects',
-      slugField: 'title',
-      path: 'src/content/projects/*',
-      format: { contentField: 'content' },
-      schema: {
-        title: fields.slug({ name: { label: 'Title' } }),
-        description: fields.text({ label: 'Description', multiline: true }),
-        date: fields.date({ label: 'Date', validation: { isRequired: true } }),
-        image: fields.image({
-          label: 'Cover Image',
-          directory: 'public/images/projects',
-          publicPath: '/images/projects/',
-        }),
-        imageAlt: fields.text({ label: 'Image Alt Text' }),
-        url: fields.url({ label: 'Project URL' }),
-        tags: fields.array(fields.text({ label: 'Tag' }), {
-          label: 'Tags',
-          itemLabel: (props) => props.value,
-        }),
-        featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
-        content: fields.markdoc({ label: 'Content' }),
-      },
-    }),
   },
 });
