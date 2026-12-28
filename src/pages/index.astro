@@ -2,8 +2,18 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
+import { offer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
 import nickProfile from '../nick-profile.jpg';
+
+// Offer page. The copy follows the v1 positioning brief, which is kept in a private repo.
+// Sections 3, 4 and 8, the proof slots and the booking link are the operator's: they live in
+// src/content/offer.json and are edited in Keystatic (Offer page). An empty slot is left off
+// the page; `npm run check:ship` lists what is still open.
+const posts = await getCollection('writing', ({ data }) => !data.draft);
+const hasPosts = posts.length > 0;
 
 const structuredData = siteGraph({
   // Add your real profile URLs once you have them — empty arrays just skip emission.
@@ -15,218 +25,212 @@ const structuredData = siteGraph({
 
 <BaseLayout
   title="The Automation Foundry"
-  description="A solo digital studio helping entrepreneurs and business leaders use AI to focus, strategize, and thrive."
+  description="Nick Parsons is a fractional technology lead who helps owner-led businesses turn the AI they already pay for into something that runs part of the business."
   structuredData={structuredData}
 >
-  <!-- ─── Hero ─── -->
+
+  <!-- ─── 1. Header ─── -->
   <section class="relative overflow-hidden">
     <div class="max-w-4xl mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24">
       <p class="eyebrow mb-4">The Automation Foundry</p>
       <h1 class="mb-6">
-        A solo digital studio helping entrepreneurs and business leaders use AI systems to go deep, get results, and thrive.
+        Turn the AI you're already paying for into something that runs part of your business.
       </h1>
       <p class="lead max-w-2xl mb-8">
-        <!-- DRAFT — replace with the lead paragraph we settle on. -->
-        Thoughtful, principled craftsmanship of systems, tools, agents, and training. Built together at a human pace, with a long-term mindset.
+        I'm Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what's worth fixing first, build it with you, and leave you able to run it yourself.
       </p>
-      <a href="#contact" class="btn-accent">
-        Start a conversation
-      </a>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
+        <a href="#newsletter" class="text-sm underline underline-offset-4">{bookingUrl ? 'Or get the newsletter' : 'Get the newsletter'}</a>
+      </div>
+      {showMarks && !bookingUrl && <p data-operator-mark class="operator-mark">Booking link not set. The fit-call buttons and the closing section stay off the page until it is (Keystatic → Offer page → Fit-call booking link).</p>}
     </div>
   </section>
 
-  <!-- ─── Pull quote ─── -->
-  <section class="border-y border-subtle" style="background-color: var(--color-primary-faint);">
-    <div class="max-w-3xl mx-auto px-6 py-14 md:py-16">
-      <blockquote
-        class="italic"
-        style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 300; line-height: 1.65; color: var(--color-anchor); border-left: 2px solid var(--color-accent); padding-left: 1.5rem;"
-      >
-        <p class="mb-3">
-          &ldquo;The world is bursting with wonder, and yet it's the rare productivity guru who seems to have considered the possibility that the ultimate point of all our frenetic doing might be to experience more of that wonder.&rdquo;
-        </p>
-        <footer class="not-italic text-xs tracking-wide" style="font-family: var(--font-body); color: var(--color-body-light); letter-spacing: 0.04em;">
-          — Oliver Burkeman, <cite class="italic">Four Thousand Weeks</cite>
-        </footer>
-      </blockquote>
-    </div>
-  </section>
-
-  <!-- ─── Hi, I'm Nick ─── -->
-  <section class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-    <p class="eyebrow mb-4">About</p>
-    <h2 class="mb-8">Hi, I'm Nick Parsons.</h2>
-
-    <figure class="float-right ml-5 mb-3 w-32 md:ml-12 md:mb-6 md:w-44">
-      <Image
-        src={nickProfile}
-        alt="Nick Parsons, founder of The Automation Foundry"
-        widths={[180, 260, 360]}
-        sizes="(min-width: 768px) 180px, 128px"
-        formats={['avif', 'webp']}
-        quality={82}
-        class="rounded-lg border w-full h-auto"
-        style="border-color: var(--color-border);"
-      />
-    </figure>
-
-    <p class="mb-4">
-      I like to think of myself as a craftsman of technology, bringing together the benefits of modern tech & AI with the sturdiness of old-fashioned values and standards of excellence.
-    </p>
-    <p class="mb-4">
-      I do a lot of thinking — sometimes to a fault, and to the extent that it's a running family joke that led my wife to jestingly buy me a t-shirt that says, "Hold on, let me overthink this."
-    </p>
-    <p class="mb-4">
-      But I believe that in this era of instant but questionable solutions and ratcheting pressure to go ever faster and do ever more, there's a place for deep thoughtfulness and intentionality... for slowing down to shift into a mode that's less reactive and more grounded in clarity on what really matters and where we're really going.
-    </p>
-    <p class="mb-4">
-      I've loved working with computers since I was a kid, but more than that I've always loved living in the seams of things —
-      the interplay between form and function, intuition and logic, human and machine. In this new era of AI that's both exciting and scary,
-      I'm passionate about doing my best to help people navigate it thoughtfully, and hopefully get more out of work & life as a result. 
-    </p>
-
-    <div class="clear-both"></div>
-  </section>
-
-  <!-- ─── What I believe ─── -->
+  <!-- ─── 2. The Project and why now ─── -->
   <section class="border-t border-subtle">
     <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Beliefs</p>
-      <h2 class="mb-10">A few things I believe</h2>
-
-      <ol class="space-y-8" style="counter-reset: belief;">
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">Change is constant.</h3>
-          <p>
-            It's part of being human. Usually uncomfortable, frequently very difficult, but also where most opportunity, growth, and meaning are found. Getting curious, going deep, and avoiding the temptation to go it alone can open up surprising fruitfulness.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">Hurry is toxic.</h3>
-          <p>
-            That's not to say there isn't a place for speed, or the burn of joyful exertion toward something that matters. But I'm increasingly convinced that hurry — and its offspring of shortcuts, distraction, and diffusion — is at odds with the best things of life.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">You're not behind.</h3>
-          <p>
-            A lot of forces converge to make us feel that way... some intentional (fear is an effective manipulation lever), some not (ingrained scripts and habits). They all push us to rush and to miss what's available right now. You're right where you need to be, and probably further along than you think.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">We have a choice.</h3>
-          <p>
-            Technology — and AI specifically — is a multiplier. It can make us shallower and weaker, or it can help us become effective and alive. We can use it to bypass thinking or to refine and strengthen it. Agency is more important and more potent than ever, and it's a skill we can build and compound.
-          </p>
-        </li>
-      </ol>
-
-      <!-- Counter rendering helper: pseudo-element with content can't be set inline; use a small style block -->
-      <style>
-        ol[style*="counter-reset: belief"] > li::before {
-          content: counter(belief, decimal-leading-zero);
-          position: absolute;
-          left: 0;
-          top: 0;
-          font-family: var(--font-heading);
-          font-size: 1.5rem;
-          font-weight: 300;
-          color: var(--color-neutral);
-          line-height: 1;
-        }
-      </style>
-    </div>
-  </section>
-
-  <!-- ─── What I can help with ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Engagement</p>
-      <h2 class="mb-6">A few things I can help with</h2>
-      <p class="mb-12">
-        I think of tech consulting work as landing somewhere on a spectrum of done-for-you ↔ done-with-you, and the right mix is very individual. Whatever that ratio looks like, what I'm most excited about is helping you get mastery (not another ongoing cost or dependency, but confidence, autonomy and ability to get stuff done).
+      <h2 class="mb-8">It can feel like everyone else is further ahead.</h2>
+      <p class="mb-4">
+        You've bought the subscriptions. Some of your team use ChatGPT or Claude every day, and some never open it. It drafts the reports and summarizes the meetings.
       </p>
-
-      <div class="grid gap-5 md:grid-cols-3">
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">01</span>
-          <h3 class="tile-label">Architecture</h3>
-          <p class="tile-body">Building custom tools, systems, agents, and automations.</p>
-        </article>
-
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">02</span>
-          <h3 class="tile-label">Advisory</h3>
-          <p class="tile-body">Help evaluating AI tools, approaches, software options, and vendors so you can move forward with confidence.</p>
-        </article>
-
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">03</span>
-          <h3 class="tile-label">Training</h3>
-          <p class="tile-body">Working with your team to build shared knowledge, rhythms, and success stories.</p>
-        </article>
-      </div>
-
-      <style>
-        .engagement-tile::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 2px;
-          background-color: var(--color-accent);
-          transform-origin: left;
-          transition: transform 0.4s ease;
-        }
-        .engagement-tile:hover::before {
-          transform: scaleX(1.03);
-        }
-        .tile-numeral {
-          position: absolute;
-          top: 0.9rem;
-          right: 1.1rem;
-          font-family: var(--font-heading);
-          font-size: 0.75rem;
-          font-weight: 400;
-          letter-spacing: 0.08em;
-          color: var(--color-accent);
-          opacity: 0.6;
-        }
-        .tile-label {
-          font-family: var(--font-heading);
-          font-size: 1.5rem;
-          font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.01em;
-          color: var(--color-anchor);
-          margin-top: 0.25rem;
-          margin-bottom: 0.9rem;
-        }
-        html.dark .tile-label {
-          color: var(--color-text);
-        }
-        .tile-body {
-          font-size: 0.95rem;
-          line-height: 1.6;
-          color: var(--color-body);
-        }
-        html.dark .tile-body {
-          color: var(--color-muted);
-        }
-      </style>
+      <p class="mb-4">
+        A few of your people may have become real power users, with their own prompts and tricks. That's worth something, but it lives in their heads and their chat history. It doesn't add up to systems that move the whole business forward. The work that runs the business still goes through the same tools and the same hand-offs, with someone re-typing things at the end of the day.
+      </p>
+      <p>
+        And the new year brings the same question back to the planning list: what are we actually doing with AI?
+      </p>
     </div>
   </section>
 
-  <!-- ─── Contact ─── -->
+  <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
+  <section class="border-t border-subtle">
+    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
+      <h2 class="mb-8">{offer.section3.heading}</h2>
+      {paragraphs(offer.section3.body).map((p, i, all) => (
+        <p class={i === all.length - 1 ? 'mb-12' : 'mb-4'}>{p}</p>
+      ))}
+
+      {offer.section3.options.length > 0 && (
+        <>
+          <h3 class="mb-6">{offer.section3.optionsHeading}</h3>
+          <dl class="space-y-6">
+            {offer.section3.options.map((option) => (
+              <div>
+                <dt class="font-semibold mb-1">{option.title}</dt>
+                <dd>{option.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+    </div>
+  </section>
+
+  <!-- ─── 4. How we'd work together (operator-owned: src/content/offer.json) ─── -->
+  <section class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
+    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24">
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
+      <h2 class="mb-10">{offer.section4.heading}</h2>
+      <ol class="grid gap-8 md:grid-cols-3">
+        {offer.section4.steps.map((step) => (
+          <li>
+            <h3 class="mb-2">{step.title}</h3>
+            <p class="text-sm mb-3" style="color: var(--color-body-light);">{step.meta}</p>
+            <p>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── 5. Work I've done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
+  {hasProof && (
+    <section class="border-t border-subtle">
+      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+        <h2 class="mb-8">{offer.proof.heading}</h2>
+        <div class="space-y-6">
+          {vignettes.map((v) => paragraphs(v).map((p) => <p>{p}</p>))}
+          {testimonials.map((t) => (
+            <figure>
+              <blockquote><p>{t.quote}</p></blockquote>
+              <figcaption class="text-sm mt-2" style="color: var(--color-body-light);">{t.name}{t.role && `, ${t.role}`}</figcaption>
+            </figure>
+          ))}
+          {hasPosts && <p><a href="/writing" class="underline underline-offset-4">Read how I think</a></p>}
+        </div>
+      </div>
+    </section>
+  )}
+  {showMarks && !hasProof && (
+    <section class="border-t border-subtle">
+      <div class="max-w-3xl mx-auto px-6 py-10">
+        <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I've done" is off the page until it has one vignette or testimonial.</p>
+      </div>
+    </section>
+  )}
+
+  <!-- ─── 6. Who this is for ─── -->
+  <section class="border-t border-subtle">
+    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24 grid gap-12 md:grid-cols-2">
+      <div>
+        <h2 class="mb-6">It's for you if</h2>
+        <ul class="space-y-4">
+          <li>You run an established business that's too small for a full-time technical lead and too dependent on its systems to keep improvising.</li>
+          <li>Your team is already using AI, but it hasn't changed how the business actually runs.</li>
+          <li>You'd do this with real care yourself if you had the time.</li>
+          <li>You'd rather own what gets built than rent it.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-6">It's probably not for you if</h2>
+        <ul class="space-y-4">
+          <li>You need a company-wide ERP or a cross-department systems program.</li>
+          <li>You want a vendor-supplied team, or someone on call around the clock.</li>
+          <li>Your procurement needs industry case studies and credentials before a first conversation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
+  <section class="border-t border-subtle">
+    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 8: about you. It starts as draft 2.</p>}
+      <h2 class="mb-8">{offer.section8.heading}</h2>
+      <figure class="float-right ml-5 mb-3 w-32 md:ml-12 md:mb-6 md:w-44">
+        <Image
+          src={nickProfile}
+          alt="Nick Parsons, founder of The Automation Foundry"
+          widths={[180, 260, 360]}
+          sizes="(min-width: 768px) 180px, 128px"
+          formats={['avif', 'webp']}
+          quality={82}
+          class="rounded-lg border w-full h-auto"
+          style="border-color: var(--color-border);"
+        />
+      </figure>
+      <p class="mb-4">{offer.section8.opening}</p>
+      {paragraphs(offer.section8.turn).map((p) => <p class="mb-4">{p}</p>)}
+      {showMarks && paragraphs(offer.section8.turn).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · the turn: one specific moment. Off the page while empty.</p>}
+      {paragraphs(offer.section8.middle).map((p) => <p class="mb-4">{p}</p>)}
+      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
+      {showMarks && paragraphs(offer.section8.closing).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · one closing line. Off the page while empty.</p>}
+      <div class="clear-both"></div>
+    </div>
+  </section>
+
+  <!-- ─── 9. Closing (off the page until the booking link is set) ─── -->
+  {bookingUrl && (
+    <section id="book" class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
+      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+        <h2 class="mb-4">Start with one hour.</h2>
+        <p class="mb-8">A fit call is $250, credited toward Next Move if we go further.</p>
+        <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a>
+      </div>
+    </section>
+  )}
+
   <section id="contact" class="border-t border-subtle">
     <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Get in touch</p>
-      <h2 class="mb-4">Let's talk.</h2>
+      <h2 class="mb-4">Not ready for a call? Just say hi.</h2>
       <p class="mb-10">
-        If anything here resonates with you or you think you might be interested in working together, I'd love to hear from you. Happy to chat over email or schedule a call; just let me know what you prefer.
+        If you have a question, or you'd just like to meet, send me a note. I read every message and reply myself.
       </p>
-      <ContactForm />
+      <ContactForm context="home" messagePlaceholder="What's on your mind?" />
     </div>
   </section>
+
+  <section id="newsletter" class="border-t border-subtle">
+    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+      <SubscribeForm context="home" />
+    </div>
+  </section>
+
+  <!-- ─── 7. Questions (below the call to action, per Nick's review) ─── -->
+  <section class="border-t border-subtle">
+    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+      <h2 class="mb-10">Questions</h2>
+      <dl class="space-y-8">
+        <div>
+          <dt class="font-semibold mb-2">Why is the fit call paid?</dt>
+          <dd>Because it's real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn't worth it to you, tell me and I'll refund it, no questions asked.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold mb-2">What if it isn't a fit?</dt>
+          <dd>I'll tell you, and point you to someone or something better if I know of one.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold mb-2">What happens to our data?</dt>
+          <dd>Your data stays in systems you own. I'm careful about access and permissions, and I treat it as part of the job to make sure I'm never the weak point in your security.</dd>
+        </div>
+        <div>
+          <dt class="font-semibold mb-2">What won't you do?</dt>
+          <dd>Sell you a transformation plan. Build something only I can run. Recommend a custom build when an off-the-shelf tool would do.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
 </BaseLayout>

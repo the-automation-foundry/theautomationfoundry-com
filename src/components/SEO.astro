@@ -17,6 +17,8 @@ const {
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://theautomationfoundry.com');
+// Social crawlers need an absolute image URL.
+const imageURL = new URL(image, Astro.site ?? 'https://theautomationfoundry.com');
 const fullTitle = title === 'The Automation Foundry' ? title : `${title} | The Automation Foundry`;
 ---
 
@@ -29,13 +31,13 @@ const fullTitle = title === 'The Automation Foundry' ? title : `${title} | The A
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={image} />
+<meta property="og:image" content={imageURL} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={image} />
+<meta name="twitter:image" content={imageURL} />
 
 {structuredData && (
   <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
