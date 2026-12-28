@@ -39,6 +39,18 @@ export const OPERATOR_SECTIONS = {
   section8: 'Section 8, "About me"',
 };
 
+/** Stable form for comparing content: sorted keys, collapsed whitespace, null as empty. */
+export function canonical(value) {
+  const norm = (v) => {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string') return v.replace(/\s+/g, ' ').trim();
+    if (Array.isArray(v)) return v.map(norm);
+    if (typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, norm(v[k])]));
+    return v;
+  };
+  return JSON.stringify(norm(value));
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -218,7 +230,7 @@ export function checkSite({ dist, contentPath = null, baselinePath = null, siteO
       const content = JSON.parse(readFileSync(contentPath, 'utf8'));
       const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
       for (const [key, label] of Object.entries(OPERATOR_SECTIONS)) {
-        if (JSON.stringify(content[key]) === JSON.stringify(baseline[key])) {
+        if (canonical(content[key]) === canonical(baseline[key])) {
           fail('operator', `unwritten-${key}`, `${label} is unchanged from draft 2: yours to rewrite`);
         }
       }

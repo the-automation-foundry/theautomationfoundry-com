@@ -120,7 +120,8 @@ test('operator sections unchanged from the baseline are listed by name', () => {
   const dir = mkdtempSync(join(tmpdir(), 'check-ship-content-'));
   const baseline = { section3: { heading: 'a' }, section4: { heading: 'b' }, section8: { heading: 'c' } };
   writeFileSync(join(dir, 'baseline.json'), JSON.stringify(baseline));
-  writeFileSync(join(dir, 'same.json'), JSON.stringify(baseline));
+  // Same words, different key order and spacing (what an editor save can do): still unchanged.
+  writeFileSync(join(dir, 'same.json'), JSON.stringify({ section8: { heading: ' c ' }, section4: { heading: 'b' }, section3: { heading: 'a' } }));
   writeFileSync(join(dir, 'rewritten.json'), JSON.stringify({ section3: { heading: 'x' }, section4: { heading: 'y' }, section8: { heading: 'z' } }));
   const same = checkSite({ dist, contentPath: join(dir, 'same.json'), baselinePath: join(dir, 'baseline.json') }).failures;
   assert.deepEqual(same.map((f) => [f.group, f.code]), [
