@@ -1,17 +1,19 @@
 ---
-// One painted sheet, in two widths. Decorative: the words on the page carry the meaning.
-interface Props { name: string; widths: [number, number]; sizes?: string; class?: string; eager?: boolean; alt?: string; ratio?: [number, number] }
-const { name, widths: [big, small], sizes = '100vw', class: cls, eager = false, alt = '', ratio = [1920, 1088] } = Astro.props;
+// One painted sheet, in two widths. With `night`, its moonlit twin shows in the dark theme. Decorative: the words on the page carry the meaning.
+interface Props { name: string; widths: [number, number]; sizes?: string; class?: string; eager?: boolean; alt?: string; night?: boolean; ratio?: [number, number] }
+const { name, widths: [big, small], sizes = '100vw', class: cls, eager = false, alt = '', night = false, ratio = [1920, 1088] } = Astro.props;
 ---
-<img
-  class={cls}
-  src={`/scene/${name}-${small}.avif`}
-  srcset={`/scene/${name}-${small}.avif ${small}w, /scene/${name}-${big}.avif ${big}w`}
-  sizes={sizes}
-  width={ratio[0]}
-  height={ratio[1]}
-  alt={alt}
-  loading={eager ? 'eager' : 'lazy'}
-  decoding="async"
-  draggable="false"
-/>
+{(night ? ['', '-night'] : ['']).map((t) => (
+  <img
+    class:list={[cls, night && (t ? 'by-night' : 'by-day')]}
+    src={`/scene/${name}${t}-${small}.avif`}
+    srcset={`/scene/${name}${t}-${small}.avif ${small}w, /scene/${name}${t}-${big}.avif ${big}w`}
+    sizes={sizes}
+    width={ratio[0]}
+    height={ratio[1]}
+    alt={alt}
+    loading={eager && !t ? 'eager' : 'lazy'}
+    decoding="async"
+    draggable="false"
+  />
+))}

@@ -3,7 +3,7 @@
 
     python3 scripts/scene/cut.py [folder of sources, default scripts/scene/art]
 
-Sources are WebPs with alpha (l1..l6, gapt, bridge2, bridgeP, foundry). Prompts: scripts/scene/README.md.
+Sources are WebPs with alpha (l1..l6, gapt and bridge2, each with a -night twin, and foundry). Prompts: scripts/scene/README.md.
 """
 import os, sys
 import numpy as np
@@ -44,23 +44,18 @@ def save(im, name, widths, q=58):
         p = f'{OUT}/{name}-{w}.avif'; o.save(p, quality=q, speed=4); print(os.path.basename(p), os.path.getsize(p) // 1024, 'KB')
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); layers = []
+    os.makedirs(OUT, exist_ok=True)
     # far sheets sit flat on the sky, near sheets stand off it
     tune = {1: (5, .16), 2: (7, .3), 3: (7, .3), 4: (9, .36), 5: (8, .26), 6: (13, .42)}
-    for i in range(1, 7):
-        im = load(f'l{i}')
-        if i == 5:                                               # the bluff was painted larger than its place
-            s = .78; r = im.resize((round(W * s), round(H * s)), Image.LANCZOS); im = Image.new('RGBA', (W, H)); im.alpha_composite(r, (W - r.width, 95))
-        blur, k = tune[i]; im = shadow(bleed(im), blur, -2, -3, k); layers.append(im); save(im, f'l{i}', (1920, 1200))
-    gap = bleed(load('gapt')); save(gap, 'gap', (1920, 1200))
-    def seat(name, clean=False):
-        b = Image.open(f'{SRC}/bridge2.webp').convert('RGBA'); a = np.array(b)[..., 3] > 40; ys, xs = np.where(a); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-        o = load(name).crop(box); w, h = o.size
-        if clean:                                                # two stray trees behind the railing in the drawing
-            a = np.array(o); top = int(h * .066)
-            for x0, x1 in ((.03, .095), (.905, .97)): a[:top, int(w * x0):int(w * x1), 3] = 0
-            o = Image.fromarray(a)
-        bw = 1066; o = o.resize((bw, round(h * bw / w)), Image.LANCZOS); f = Image.new('RGBA', (W, H)); f.alpha_composite(o, ((W - bw) // 2 + 8, 468)); return f
-    iron, plan = shadow(seat('bridge2'), 6, 2, 5, .3), seat('bridgeP', True)
-    save(iron, 'bridge', (1920, 1200)); save(plan, 'bridge-plan', (1920, 1200), 50)
+    for t, mute in (('', .85), ('-night', 1)):                   # day, and the same place by moonlight
+        for i in range(1, 7):
+            im = quiet(load(f'l{i}{t}'), mute)
+            if i == 5:                                           # the bluff was painted larger than its place
+                k = .78; r = im.resize((round(W * k), round(H * k)), Image.LANCZOS); im = Image.new('RGBA', (W, H)); im.alpha_composite(r, (W - r.width, 95))
+            blur, k = tune[i]; save(shadow(bleed(im), blur, -2, -3, k), f'l{i}{t}', (1920, 1200))
+        save(bleed(quiet(load(f'gapt{t}'), mute)), f'gap{t}', (1920, 1200))
+        box = Image.fromarray((np.array(load('bridge2'))[..., 3] > 40).astype('uint8') * 255).getbbox(); b = load(f'bridge2{t}').crop(box)
+        bw = 1066; b = b.resize((bw, round(b.height * bw / b.width)), Image.LANCZOS); iron = Image.new('RGBA', (W, H)); iron.alpha_composite(b, ((W - bw) // 2 + 8, 468))
+        save(shadow(iron, 6, 2, 5, .3), f'bridge{t}', (1920, 1200))
+        if not t: save(line(iron), 'bridge-plan', (1920, 1200), 40)
     f = quiet(load('foundry')); save(f.resize((2400, 1360), Image.LANCZOS), 'foundry', (2400, 1400)); save(line(f), 'foundry-plan', (1920, 1400), 34)

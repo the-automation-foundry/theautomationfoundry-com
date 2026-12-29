@@ -21,6 +21,14 @@ const { title, description, image, type, structuredData } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <!-- Prevent flash of wrong theme — light is default; dark only when stored -->
+    <script is:inline>
+      (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,14 +44,5 @@ const { title, description, image, type, structuredData } = Astro.props;
       <slot />
     </main>
     <Footer />
-
-    <!-- Prevent flash of wrong theme — light is default; dark only when stored -->
-    <script is:inline>
-      (function() {
-        if (localStorage.getItem('theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
   </body>
 </html>

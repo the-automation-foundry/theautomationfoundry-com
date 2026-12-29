@@ -172,7 +172,7 @@ html.dark .text-muted {
   display: inline-block;
   padding: 0.8rem 1.4rem;
   border-radius: 3px;
-  background-color: var(--color-copper);
+  background-color: #dba27f; /* copper as a wash: quieter than the marks */
   color: #1b2a31;
   font-family: var(--font-body);
   font-size: 0.95rem;
@@ -182,7 +182,7 @@ html.dark .text-muted {
   cursor: pointer;
 }
 .btn-accent:hover {
-  background-color: var(--color-copper-hover);
+  background-color: #d0926c;
 }
 
 /* Form labels — Current in light mode, Limestone-92% in dark for contrast */
@@ -367,3 +367,7 @@ html.dark .prose pre {
   letter-spacing: 0.02em;
   color: var(--color-accent);
 }
+
+/* Art drawn twice: by day, and by moonlight for the dark theme */
+.by-night, html.dark .by-day { display: none !important; }
+html.dark .by-night { display: block !important; }
