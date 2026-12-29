@@ -73,7 +73,8 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
   .foot-links a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; transition: text-decoration-color 0.15s; }
   .foot-links a:hover { color: var(--color-text); text-decoration-color: var(--color-copper); }
   .foot-links .mock { text-decoration: underline dotted; text-decoration-color: var(--hair); text-underline-offset: 5px; }
-  .foot-base { position: relative; z-index: 1; grid-column: 1 / -1; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; padding-block: 1rem; font-size: 0.9rem; color: var(--color-body); }
+  .foot-base { position: relative; z-index: 1; grid-column: 1 / -1; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; padding-block: 1rem; align-items: center; font-size: 0.8rem; color: var(--color-body); }
+  .foot .foot-base p:not(.tag) { font-size: 0.875rem; line-height: 1.4; }
   .foot-base .tag { margin-left: auto; font-family: var(--font-heading); }
   .foot-scene { --fw: 100vw; }
   .foot-scene img { left: calc((100vw - var(--fw)) / 2); max-width: none; }
