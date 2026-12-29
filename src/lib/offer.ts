@@ -6,12 +6,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+interface Point { lead: string; body: string }
+
 export interface OfferContent {
   bookingUrl: string | null;
-  section3: { heading: string; body: string; optionsHeading: string; options: { title: string; body: string }[] };
+  section3: { optionsHeading: string; options: { title: string; body: string }[]; modelHeading: string; anyHeading: string; any: Point[]; meHeading: string; me: Point[] };
   section4: { heading: string; steps: { title: string; meta: string; body: string }[] };
   proof: { heading: string; vignettes: string[]; testimonials: { quote: string; name: string; role: string }[] };
-  section8: { heading: string; opening: string; turn: string; middle: string; closing: string };
+  section8: { heading: string; opening: string; turn: string; middle: string; closing: string; beliefsHeading: string; beliefs: Point[] };
 }
 
 // OFFER_CONTENT points the build at another file. The ship gate's test uses it

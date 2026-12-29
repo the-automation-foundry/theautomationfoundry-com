@@ -1,15 +1,16 @@
 ---
-// The way out: what we believe, where to go next, and the name setting behind the hills.
+// The way out: the next note, where to go next, and what the work is for, on frosted glass over a drawn valley.
 // Links with no `href` are placeholders. They show on previews and stay out of a production build.
 import { getCollection } from 'astro:content';
-import Sheet from './home/Sheet.astro';
+import Logo from './Logo.astro';
+import { NEWSLETTER } from '../lib/newsletter';
 import { bookingUrl, showMarks } from '../lib/offer';
 const year = new Date().getFullYear();
 const hasPosts = (await getCollection('writing', ({ data }) => !data.draft)).length > 0;
 type Item = { label: string; href?: string };
 const all: { title: string; items: Item[] }[] = [
-  { title: 'Work together', items: [{ label: 'Book a fit call', href: bookingUrl || undefined }, { label: 'Next Move' }, { label: 'Past work' }] },
-  { title: 'Read', items: [{ label: 'The newsletter', href: '/#newsletter' }, { label: 'Writing', href: hasPosts ? '/writing' : undefined }, { label: 'Field notes' }] },
+  { title: 'Work together', items: [{ label: 'Book a first hour', href: bookingUrl || undefined }, { label: 'Next move' }, { label: 'Case studies' }] },
+  { title: 'Read', items: [{ label: 'Writing', href: hasPosts ? '/writing' : undefined }, { label: 'Field notes' }] },
   { title: 'The Foundry', items: [{ label: 'Say hi', href: '/#contact' }, { label: 'About Nick' }, { label: 'LinkedIn' }] },
 ];
 const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || showMarks) })).filter((c) => c.items.length);
@@ -17,8 +18,24 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
 
 <footer class="foot">
   <div class="foot-plan">
+    <div id="newsletter" class="foot-cell foot-news">
+      <div>
+        <h2 id="foot-news-heading">Get the next note</h2>
+        <p>Short, honest notes on AI craft in service of human thriving, a few times a month. Unsubscribe anytime.</p>
+      </div>
+      <form action={NEWSLETTER.action} method="post" target="_blank" class="foot-form" aria-labelledby="foot-news-heading">
+        {Object.entries(NEWSLETTER.hiddenFields('footer')).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+        <label for="foot-news-email" class="sr-only">Email address</label>
+        <input type="email" id="foot-news-email" name={NEWSLETTER.emailField} required autocomplete="email" placeholder="you@example.com" />
+        <button type="submit" class="btn-accent whitespace-nowrap">Subscribe</button>
+      </form>
+    </div>
     <div class="foot-cell foot-say">
-      <p>The best systems give people more room to do work that matters.</p>
+      <div class="foot-lockup">
+        <Logo variant="lockup" theme="light" width={230} class="light-only" />
+        <Logo variant="lockup" theme="dark" width={230} class="dark-only" />
+      </div>
+      <p>Custom tech, built with care, so people have more room to do work that matters.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       {columns.map((c) => (
@@ -32,15 +49,11 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
     </nav>
     <div class="foot-cell foot-base">
       <p>&copy; {year} The Automation Foundry</p>
-      <p class="tag">Thoughtful technology craftsmanship</p>
-      {showMarks && <p data-operator-mark class="note">Dotted links are placeholders. Only previews show them.</p>}
+      <p class="tag">Modern tools, old-fashioned standards.</p>
     </div>
   </div>
   <div class="foot-scene" aria-hidden="true">
-    <p class="foot-name">The Automation Foundry</p>
-    <Sheet name="l1" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="f1" night />
-    <Sheet name="l2" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="f2" night />
-    <Sheet name="l6" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="f6" night />
+    {['day', 'night'].map((t) => <img class={`by-${t}`} src={`/scene/foot-${t}.webp`} width="1536" height="504" alt="" loading="lazy" decoding="async" draggable="false" />)}
   </div>
 </footer>
 
@@ -52,7 +65,7 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
   .foot-plan::after { inset: calc(var(--gut) * -0.42) -1px; border-inline: 1px solid var(--hair); }
   .foot-cell { padding: clamp(1.4rem, 2.4vw, 2.25rem); }
   .foot-say { border-right: 1px solid var(--hair); }
-  .foot-say p { font-family: var(--font-heading); font-size: clamp(1.45rem, 2.3vw, 2rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--color-text); text-wrap: balance; }
+  .foot-say p { font-family: var(--font-heading); line-height: 1.25; letter-spacing: -0.01em; color: var(--color-text); text-wrap: balance; }
   .foot-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .foot-links > * + * { border-left: 1px solid var(--hair); }
   .foot-links h2 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 400; margin-bottom: 0.75rem; color: var(--color-text); }
@@ -62,13 +75,8 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
   .foot-links .mock { text-decoration: underline dotted; text-decoration-color: var(--hair); text-underline-offset: 5px; }
   .foot-base { position: relative; z-index: 1; grid-column: 1 / -1; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; padding-block: 1rem; font-size: 0.9rem; color: var(--color-body); }
   .foot-base .tag { margin-left: auto; font-family: var(--font-heading); }
-  .foot-base .note { flex-basis: 100%; font-size: 0.85rem; }
-  .foot-scene { --fw: 100vw; position: relative; height: calc(var(--fw) * 0.335); margin-top: clamp(3rem, 6vw, 5.5rem); }
-  .foot-scene img { position: absolute; left: calc((100vw - var(--fw)) / 2); width: var(--fw); max-width: none; height: calc(var(--fw) * 0.5667); }
-  .foot-scene .f1 { top: calc(8.7vw - var(--fw) * 0.232); }
-  .foot-scene .f2 { top: calc(8.7vw - var(--fw) * 0.225); }
-  .foot-scene .f6 { bottom: -1px; }
-  .foot-name { position: absolute; top: 0; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--font-heading); font-size: 8.7vw; line-height: 1; letter-spacing: -0.045em; color: var(--color-primary); }
+  .foot-scene { --fw: 100vw; }
+  .foot-scene img { left: calc((100vw - var(--fw)) / 2); max-width: none; }
   @media (max-width: 900px) {
     .foot-plan { grid-template-columns: minmax(0, 1fr); }
     .foot-say { border-right: 0; border-bottom: 1px solid var(--hair); }
@@ -78,5 +86,38 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
   @media (max-width: 560px) {
     .foot-links { grid-template-columns: minmax(0, 1fr); }
     .foot-links > * + * { border-left: 0; border-top: 1px solid var(--hair); }
+  }
+  .foot-news { grid-column: 1/-1; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: 1.1rem 0; scroll-margin-top: 7rem; }
+  .foot-news > div { padding-right: clamp(1.4rem,2.4vw,2.25rem); }
+  .foot-news h2 { font-family: var(--font-heading); font-weight: 400; font-size: clamp(1.45rem,2.3vw,2rem); line-height: 1.2; letter-spacing: -.01em; color: var(--color-text); margin: 0 0 .4rem; }
+  .foot-news p { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--color-body); text-wrap: pretty; }
+  .foot-form { display: flex; gap: .6rem; padding-left: clamp(.7rem,1.2vw,1.1rem); }
+  .foot-form input[type=email] { flex: 1; min-width: 0; padding: .75rem 1rem; border: 1px solid var(--color-body-light); border-radius: 3px; color: var(--color-text); font: inherit; font-size: 1rem; }
+  .foot-form input::placeholder { color: var(--color-body-light); opacity: 1; }
+  @media (max-width: 900px) {
+    .foot-news { grid-template-columns: minmax(0,1fr); }
+    .foot-news > div { padding-right: 0; }
+    .foot-form { padding-left: 0; }
+  }
+  @media (max-width: 420px) {
+    .foot-form { flex-wrap: wrap; }
+    .foot-form input[type=email] { flex-basis: 100%; }
+  }
+  .foot { padding-top: calc(var(--gut) * .42); }
+  .foot-base .tag { font-family: var(--font-hand); font-style: italic; letter-spacing: .01em; font-size: 1.4rem; line-height: 1.2; color: var(--color-primary); }
+  .foot-scene { height: auto; overflow: hidden; }
+  .foot-scene img { position: static; width: 100%; height: auto; }
+  @media (max-width: 899px) {
+    .foot-scene img { width: 190vw; margin-left: -90vw; }
+  }
+  .foot-lockup { margin: -.9rem 0 .3rem -.8rem; }
+  .foot-lockup svg { max-width: 100%; height: auto; }
+  .foot-say p { font-size: clamp(1.3rem,1.9vw,1.65rem); }
+  .foot-plan { z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .12 0 0 0 0 .12 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.2'/%3E%3C/svg%3E") 0 0/220px,rgb(245 243 236/.66); -webkit-backdrop-filter: blur(9px) saturate(1.1); backdrop-filter: blur(9px) saturate(1.1); }
+  html.dark .foot-plan { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .9 0 0 0 0 .9 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.12'/%3E%3C/svg%3E") 0 0/220px,rgb(27 42 49/.62); }
+  .foot-form input[type=email] { background: color-mix(in srgb,var(--color-surface) 80%,transparent); }
+  .foot-scene { position: relative; z-index: 1; margin-top: -21vw; }
+  @media (max-width: 899px) {
+    .foot-scene { margin-top: -36vw; }
   }
 </style>

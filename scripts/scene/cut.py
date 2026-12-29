@@ -1,61 +1,134 @@
 #!/usr/bin/env python3
-"""Cut the painted sheets into web layers: trim, place, give each its paper shadow, export two widths.
+"""Turn the art originals into the web layers in public/scene/.
 
-    python3 scripts/scene/cut.py [folder of sources, default scripts/scene/art]
+    python3 scripts/scene/cut.py [land] [gap] [span] [foot]     (default: all; needs Pillow, numpy, scipy)
 
-Sources are WebPs with alpha (l1..l6, gapt and bridge2, each with a -night twin, and foundry). Prompts: scripts/scene/README.md.
+land  l1..l6, the six planes of the hero valley. gap, the river gap behind the bridge.
+span  the bridge, cut into parts that go up as you scroll (reads the gap, so run gap first).
+foot  the footer drawing, with its ink lifted off the paper so it sits on any background.
+Prompts and the drawing style: scripts/scene/README.md.
 """
-import os, sys
+import concurrent.futures as cf, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
-HERE = os.path.dirname(os.path.abspath(__file__)); SRC = sys.argv[1] if len(sys.argv) > 1 else f'{HERE}/art'; OUT = f'{HERE}/../../public/scene'; W, H = 1920, 1088
-INK = (27, 42, 49)
+from scipy import ndimage as nd
+HERE = os.path.dirname(os.path.abspath(__file__)); ART = f'{HERE}/art'; OUT = os.environ.get('SCENE_OUT') or f'{HERE}/../../public/scene'
+W, H = 1920, 1088
+A = lambda im: np.array(im).astype(float)
+art = lambda n: Image.open(f'{ART}/{n}.webp')
+def alpha(n): return np.clip((A(art(n).convert('RGBA'))[..., 3] - 24) / 200, 0, 1)
 
-def load(n):
-    im = Image.open(f'{SRC}/{n}.webp').convert('RGBA'); a = np.array(im)
-    a[..., 3] = np.where(a[..., 3] < 14, 0, a[..., 3])           # clear faint residue
-    return Image.fromarray(a)
+# ── land and gap ──────────────────────────────────────────────
+def fill(a, al, to):
+    """Carry the far ridges on downward, so scrolling never opens a gap under them."""
+    for x in range(a.shape[1]):
+        ys = np.where(al[:, x] > .98)[0]
+        if len(ys) < 3: continue
+        b = max(ys.max() - 5, ys.min() + 1); n = max(1, min(60, b - ys.min())); r = np.arange(b, to); t = (r - b) % (2 * n)
+        a[b:to, x] = a[b - np.where(t < n, t, 2 * n - t), x]; al[b:to, x] = 1
+    return a, al
 
-def bleed(im, px=9):
-    """Push the painted cream edge off the left, right and bottom of the canvas."""
-    w, h = im.size
-    return im.crop((px, 0, w - px, h - px)).resize((w, h), Image.LANCZOS)
+def plane(job):
+    n, t = job; al = alpha(n)                                    # the day outline cuts the night twin too
+    a = A(art(n + t).convert('RGB'))
+    if n + t == 'l1-night': a = (a @ [.299, .587, .114])[..., None] * np.array([.80, 1.03, 1.13])
+    if n in ('l1', 'l2'): a, al = fill(a, al, 1330)
+    size = (1920, 1088) if n == 'gap' else (1920, 1280)
+    im = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype('uint8')).resize(size, Image.LANCZOS)
+    for w in (1920, 1200):
+        (im if w == 1920 else im.resize((1200, round(size[1] * 1200 / 1920)), Image.LANCZOS)).save(f'{OUT}/{n}{t}-{w}.avif', quality=52, speed=5)
+    return n + t
 
-def shadow(im, blur=11, dx=-3, dy=-5, k=.42):
-    a = im.getchannel('A').filter(ImageFilter.GaussianBlur(blur)); s = Image.new('RGBA', im.size, INK + (0,))
-    s.putalpha(a.point(lambda v: int(v * k))); c = Image.new('RGBA', im.size, INK + (0,)); c.paste(s, (dx, dy)); c.alpha_composite(im)
-    return c
+# ── bridge ────────────────────────────────────────────────────
+# Scene space is 1920x1088. Bridge space is 2048x768, with the bridge in BOX.
+BOX = (1, 142, 2046, 667)
+S = 1066 / 2048; X0 = (W - 1066) // 2 + 8; Y0 = 469 - 144 * S; rng = np.random.default_rng(7)
+def bridge(t):
+    al = alpha('bridge'); y, x = np.where(al > .2); im = np.dstack([np.array(art('bridge' + t).convert('RGB')), (al * 255).astype('uint8')])
+    im = Image.fromarray(im).crop((x.min(), y.min(), x.max() + 1, y.max() + 1)).resize((BOX[2] - BOX[0], BOX[3] - BOX[1]), Image.LANCZOS)
+    o = Image.new('RGBA', (2048, 768)); o.paste(im, BOX[:2]); a = np.array(o); a[..., 3] = np.where(a[..., 3] < 14, 0, a[..., 3]); return a
 
-def quiet(im, k=.55):
-    """Mute the washes; leave the molten iron alone."""
-    a = np.array(im).astype(float); c = a[..., :3]; g = (c @ [.299, .587, .114])[..., None]
-    sat = (c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), 1); keep = np.clip((sat - .5) / .15, 0, 1)[..., None]
-    a[..., :3] = c * keep + (g + (c - g) * k) * (1 - keep); return Image.fromarray(a.astype('uint8'))
+def span():
+    global day, FOOT, EXT, HH, yy, xx, mx, al, low, half, xs, c, arch, edge, pier, below, d, rail, key, rib, deck, ro, rr, fl, Y, X, front, DAYGAP, _g, _d, _e, _v, _l, _n, _s
+    day=bridge(''); FOOT=653; EXT=365; HH=768+EXT
+    yy,xx=np.mgrid[0:HH,0:2048]; mx=np.minimum(xx,2047-xx)
+    # lower edge of the arch, per column, from the day art
+    al=day[...,3]>120; low=np.array([np.where(al[:600,x])[0].max() if al[:600,x].any() else 0 for x in range(2048)]).astype(float)
+    half=np.minimum(low[:1024],low[1024:][::-1]); xs=np.arange(215,985); c=np.polyfit(xs-1024,(low[xs]+low[2047-xs])/2,6); 
+    arch=np.polyval(c,np.minimum(np.arange(2048),2047-np.arange(2048))-1024.)
+    # masks
+    edge=np.interp(np.arange(HH),[0,246,283,284,363,477,512,514,550,552,553,HH],[156,156,156,142,142,146,158,163,168,168,240,300])
+    pier=(mx<edge[:,None])&(yy>=247)&((yy<553)|(mx<330)); 
+    below=(yy>arch[None,:])&(mx>=200)
+    d=nd.distance_transform_edt(~below); rail=(yy<247)
+    key=(~rail)&(np.abs(xx-1024)<=17.5)&(yy<345)
+    rib=(~pier)&(~rail)&(~key)&((d<=31)|((mx<204)&(yy>488)))
+    deck=(~pier)&(~rail)&(~key)&(~rib)
+    def tall(src,flip):
+        """Full pier height: repeat the lowest two courses down to the ledge, keeping the batter."""
+        o=np.zeros((HH,2048,4),float); o[:768]=src; o[FOOT-1:]=0
+        e=lambda y:212+(y-653)*.2
+        for side in (0,1):
+            for k in range(5):
+                srcflip=(k%2==0)
+                for r in range(73):
+                    Y=FOOT-1+k*73+r; s=579+r; row=src[s] if not srcflip else src[s][::-1]
+                    row=row[:300]; xo=np.arange(0,320); xi=15+(xo-15)*(e(s)-15)/(e(Y)-15)
+                    v=np.stack([np.interp(xi,np.arange(300),row[:,ch]) for ch in range(4)],-1); v[xi>e(s)+3]=0; v[xi<11]=0
+                    if side==0: o[Y,:320]=v
+                    else: o[Y,2048-320:]=v[::-1]
+        return o
+    def place(a):
+        im=Image.fromarray(np.clip(a,0,255).astype('uint8')); im=im.resize((1066,round(HH*S)),Image.LANCZOS)
+        o=Image.new('RGBA',(W,H)); o.alpha_composite(im.crop((0,0,1066,min(im.height,H-round(Y0)))),(X0,round(Y0))); return o
+    def quiet(im,k=.85):
+        a=A(im);c=a[...,:3];g=(c@[.299,.587,.114])[...,None];a[...,:3]=g+(c-g)*k;return Image.fromarray(a.astype('uint8'))
+    def noise(n,s,amp): v=nd.gaussian_filter1d(rng.normal(size=n+200),s)[100:-100]; return v/v.std()*amp
+    # where rock stands in front of the masonry: a ragged line up the outer edge, and across the foot
+    ro=446+noise(H,7,2.6)+noise(H,1.3,.8); rr=1494+noise(H,7,2.6)+noise(H,1.3,.8)
+    fl=886+noise(W,9,5)+noise(W,1.5,1)
+    Y,X=np.mgrid[0:H,0:W]
+    front=(Y>fl[None,:])
+    DAYGAP=A(Image.open(f'{OUT}/gap-1920.avif').convert('RGBA'))
+    # shrubs already painted on the ledges stay in front of the masonry
+    _g=DAYGAP[...,:3]; _d=_g[...,1]-_g[...,2]; _e=_g[...,0]-_g[...,1]; _v=(((_d>40)&(_e<36))|((_d>12)&(_e<6))).astype(float); _v=nd.gaussian_filter(_v,2.4)>.4; _v[:842]=0; _v[930:]=0; _v[:,490:1446]=0
+    _l,_n=nd.label(_v); _s=nd.sum(_v,_l,range(1,_n+1)); _v=nd.binary_fill_holes(np.isin(_l,[k+1 for k in range(_n) if _s[k]>500])); front|=_v
+    def line(im,rgb=(47,96,121)):
+        a=A(im);g=a[...,:3]@[.299,.587,.114]; soft=A(Image.fromarray(g.astype('uint8')).filter(ImageFilter.GaussianBlur(9)))
+        l=np.clip((soft-g-4)/30,0,1)*a[...,3]; l[l<30]=0; o=np.zeros(a.shape,'uint8'); o[...,:3]=rgb; o[...,3]=l; return Image.fromarray(o)
+    def cut(im,m): a=A(im); a[...,3]*=m; return Image.fromarray(a.astype('uint8'))
+    for t in ('', '-night'):
+        src=bridge(t).astype(float)
+        full=tall(src,0)
+        # the side of the pier that faces the river falls into shade
+        P={}
+        for n,m in dict(pier=pier,rib=rib,deck=deck,key=key,rail=rail).items():
+            a=full.copy(); a[...,3]*=m; P[n]=place(a) if t else quiet(place(a))
+        P['pier']=cut(P['pier'],nd.gaussian_filter((~front).astype(float),.6))
+        whole=Image.new('RGBA',(W,H)); [whole.alpha_composite(P[n]) for n in ('pier','rib','deck','key','rail')]
+        # contact shade: soft wide fall to the right plus a tight dark seam where stone meets rock
+        gap=Image.open(f'{OUT}/gap{t}-1920.avif').convert('RGBA'); ga=A(gap)[...,3]/255
+        pa=A(P['pier'])[...,3]/255; seam=np.clip(nd.gaussian_filter(pa,2.2)*1.5,0,1)*.4*(Y<fl[None,:]-6); wide=nd.shift(nd.gaussian_filter(pa,13)*(Y<fl[None,:]),(5,3))*.42
+        thin=nd.shift(nd.gaussian_filter(A(whole)[...,3]/255,6),(5,2))*.2
+        sh=np.zeros((H,W,4)); sh[...,:3]=(27,42,49); sh[...,3]=np.maximum(np.maximum(seam,wide)*(ga>.9),thin*(1-pa))*255; P['shade']=Image.fromarray(sh.astype('uint8'))
+        if not t: P['plan']=line(whole)
+        for n,im in P.items():
+            for w in (1920,1200):
+                (im if w==1920 else im.resize((1200,680),Image.LANCZOS)).save(f'{OUT}/span-{n}{t}-{w}.avif',quality=40 if n=='plan' else 58,speed=4)
 
-def line(im, rgb=(47, 96, 121)):
-    """The same drawing before any color: only its dark lines, in slate blue."""
-    a = np.array(im).astype(float); g = a[..., :3] @ [.299, .587, .114]
-    soft = np.array(Image.fromarray(g.astype('uint8')).filter(ImageFilter.GaussianBlur(9))).astype(float)
-    al = np.clip((soft - g - 5) / 60, 0, 1) * a[..., 3]; al[al < 40] = 0; o = np.zeros(a.shape, 'uint8'); o[..., :3] = rgb; o[..., 3] = al; return Image.fromarray(o)
-
-def save(im, name, widths, q=58):
-    for w in widths:
-        o = im if w == im.width else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-        p = f'{OUT}/{name}-{w}.avif'; o.save(p, quality=q, speed=4); print(os.path.basename(p), os.path.getsize(p) // 1024, 'KB')
+# ── footer ────────────────────────────────────────────────────
+def foot():
+    a = A(art('footer').convert('RGB').resize((1536, 1024)))[520:]
+    paper = np.median(a[:30].reshape(-1, 3), 0); al = np.clip((np.clip((paper - a).max(2) / paper.max(), 0, 1) - .018) / .80, 0, 1)
+    ink = np.clip((a - paper * (1 - al[..., None])) / np.maximum(al[..., None], .02), 0, 255)
+    warm = np.clip(((a[..., 0] - a[..., 2]) - 26) / 40, 0, 1)[..., None]
+    night = np.array([176, 199, 206]) * (1 - warm) + np.array([214, 140, 98]) * warm
+    for c, l, n in ((ink, al ** .85, 'day'), (night, al, 'night')):
+        Image.fromarray(np.dstack([c, l * 255]).astype('uint8')).save(f'{OUT}/foot-{n}.webp', quality=82, alpha_quality=88)
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True)
-    # far sheets sit flat on the sky, near sheets stand off it
-    tune = {1: (5, .16), 2: (7, .3), 3: (7, .3), 4: (9, .36), 5: (8, .26), 6: (13, .42)}
-    for t, mute in (('', .85), ('-night', 1)):                   # day, and the same place by moonlight
-        for i in range(1, 7):
-            im = quiet(load(f'l{i}{t}'), mute)
-            if i == 5:                                           # the bluff was painted larger than its place
-                k = .78; r = im.resize((round(W * k), round(H * k)), Image.LANCZOS); im = Image.new('RGBA', (W, H)); im.alpha_composite(r, (W - r.width, 95))
-            blur, k = tune[i]; save(shadow(bleed(im), blur, -2, -3, k), f'l{i}{t}', (1920, 1200))
-        save(bleed(quiet(load(f'gapt{t}'), mute)), f'gap{t}', (1920, 1200))
-        box = Image.fromarray((np.array(load('bridge2'))[..., 3] > 40).astype('uint8') * 255).getbbox(); b = load(f'bridge2{t}').crop(box)
-        bw = 1066; b = b.resize((bw, round(b.height * bw / b.width)), Image.LANCZOS); iron = Image.new('RGBA', (W, H)); iron.alpha_composite(b, ((W - bw) // 2 + 8, 468))
-        save(shadow(iron, 6, 2, 5, .3), f'bridge{t}', (1920, 1200))
-        if not t: save(line(iron), 'bridge-plan', (1920, 1200), 40)
-    f = quiet(load('foundry')); save(f.resize((2400, 1360), Image.LANCZOS), 'foundry', (2400, 1400)); save(line(f), 'foundry-plan', (1920, 1400), 34)
+    what = sys.argv[1:] or ['land', 'gap', 'span', 'foot']; os.makedirs(OUT, exist_ok=True)
+    jobs = [(n, t) for n in ([f'l{i}' for i in range(1, 7)] if 'land' in what else []) + (['gap'] if 'gap' in what else []) for t in ('', '-night')]
+    with cf.ProcessPoolExecutor(4) as ex: print(*ex.map(plane, jobs))
+    if 'span' in what: span()
+    if 'foot' in what: foot()

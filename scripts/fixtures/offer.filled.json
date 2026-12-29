@@ -1,25 +1,58 @@
 {
   "bookingUrl": "https://cal.example.test/fixture/fit-call",
   "section3": {
-    "heading": "Fixture heading for section three.",
-    "body": "Most AI rollouts add it: more output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that. What does is finding the one place where a small, well-built move takes work off people's plates and keeps paying off, then building the next move on top of it.\n\nA lot of what gets built along the way is scaffolding that will be thrown away, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper.",
     "optionsHeading": "The options you probably have",
     "options": [
       {
         "title": "Keep going as you are.",
-        "body": "It's free and already underway, but nobody owns it and the results stay uneven."
-      },
-      {
-        "title": "Hand it to your ops lead.",
-        "body": "They know the business better than anyone, but it lands on top of their day job, with no one senior to check the hard calls with."
+        "body": "There's no invoice and it's already underway, but nobody owns it and the results stay uneven. You pay for it anyway, in the hours your people spend on workarounds and the ground you lose to businesses that have figured this out. A year from now, you could have more tools but no less chaos, and still be asking the same question."
       },
       {
         "title": "Work it out yourself.",
         "body": "There's a new tool every week and a video for each one. The hard part is knowing where to start, how to avoid a dead end, and how to judge security, cost, and whether your team can actually share it."
       },
       {
+        "title": "Hand it to someone on your team.",
+        "body": "Someone already on your team knows the business, but may not have the skills or an owner's mindset, and it lands on top of a day job that's already stretched, with no one senior to check the hard calls with. Hiring someone new brings the skills, but a senior technical hire is expensive."
+      },
+      {
         "title": "Hire an AI agency.",
         "body": "They'll ship something. You may not know who built it, whether it was worth the markup, or whether you can run it once they've gone."
+      }
+    ],
+    "modelHeading": "Fixture heading for the new model.",
+    "anyHeading": "Any good fractional lead",
+    "any": [
+      {
+        "lead": "Senior, without the full-time hire.",
+        "body": "Someone who thinks like an owner and gets to know the whole business."
+      },
+      {
+        "lead": "One move at a time.",
+        "body": "They start with the one that would make the biggest difference."
+      },
+      {
+        "lead": "It sticks.",
+        "body": "Your people help shape it, and your team owns and runs it."
+      },
+      {
+        "lead": "The tradeoff.",
+        "body": "They won't be there every day."
+      }
+    ],
+    "meHeading": "If that lead is me",
+    "me": [
+      {
+        "lead": "Respect for what you've built.",
+        "body": "I'm fascinated by it, and by what it took to build it."
+      },
+      {
+        "lead": "Care for who it touches.",
+        "body": "Your team, customers and family count on this business. I think through what could go wrong before it reaches them."
+      },
+      {
+        "lead": "Fanatical documentation.",
+        "body": "On the days I'm not there, your team already has what they need."
       }
     ]
   },
@@ -62,6 +95,21 @@
     "opening": "When I was a kid, my dad taught me to program a code-guessing game. A little later, my scoutmaster helped me build my first HTML website. I've loved working with computers ever since, but more than that I've loved living in the seams of things: form and function, intuition and logic, human and machine.",
     "turn": "Fixture text for the turn.",
     "middle": "I do a lot of thinking, sometimes to a fault. It's a running family joke, to the point that my wife bought me a t-shirt that says, \"Hold on, let me overthink this.\"\n\nBut I've come to believe hurry is toxic, and that there's a place for thoughtfulness in an era of instant, questionable solutions and constant pressure to go faster and do more. That's the kind of craftsman of technology I try to be: modern tools, built with old-fashioned standards.",
-    "closing": "Fixture closing line."
+    "closing": "Fixture closing line.",
+    "beliefsHeading": "Fixture heading for the list",
+    "beliefs": [
+      {
+        "lead": "New AI makes things worse by default.",
+        "body": "More output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that."
+      },
+      {
+        "lead": "Expect to throw a lot of it away.",
+        "body": "Much of what gets built along the way is scaffolding, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper."
+      },
+      {
+        "lead": "If it doesn't compound, it doesn't pay.",
+        "body": "Find the one place where a small, well-built move takes work off people's plates and keeps paying off. Then build the next move on top of it."
+      }
+    ]
   }
 }

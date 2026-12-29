@@ -3,6 +3,13 @@ import { wrapper } from '@keystatic/core/content-components';
 
 const isProd = process.env.NODE_ENV === 'production';
 
+/** A short list whose items open with a few bold words. */
+const points = (label: string) =>
+  fields.array(
+    fields.object({ lead: fields.text({ label: 'Bold opening' }), body: fields.text({ label: 'Rest of the line', multiline: true }) }),
+    { label, itemLabel: (props) => props.fields.lead.value },
+  );
+
 export default config({
   storage: isProd
     ? {
@@ -22,8 +29,6 @@ export default config({
         }),
         section3: fields.object(
           {
-            heading: fields.text({ label: 'Heading' }),
-            body: fields.text({ label: 'Body', multiline: true, description: 'Leave a blank line between paragraphs.' }),
             optionsHeading: fields.text({ label: 'Options heading' }),
             options: fields.array(
               fields.object({
@@ -32,8 +37,13 @@ export default config({
               }),
               { label: 'Options', itemLabel: (props) => props.fields.title.value },
             ),
+            modelHeading: fields.text({ label: 'New model heading' }),
+            anyHeading: fields.text({ label: 'Any fractional lead: heading' }),
+            any: points('Any fractional lead'),
+            meHeading: fields.text({ label: 'If it is me: heading' }),
+            me: points('If it is me'),
           },
-          { label: 'Section 3: How I see it' },
+          { label: 'Section 3: The options and the new model' },
         ),
         section4: fields.object(
           {
@@ -81,6 +91,8 @@ export default config({
             }),
             middle: fields.text({ label: 'Middle', multiline: true, description: 'Leave a blank line between paragraphs.' }),
             closing: fields.text({ label: 'Closing line', multiline: true, description: 'Left off the page while empty.' }),
+            beliefsHeading: fields.text({ label: 'Beliefs heading' }),
+            beliefs: points('Beliefs'),
           },
           { label: 'Section 8: About me' },
         ),

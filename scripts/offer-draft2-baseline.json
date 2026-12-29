@@ -47,6 +47,21 @@
     "opening": "When I was a kid, my dad taught me to program a code-guessing game. A little later, my scoutmaster helped me build my first HTML website. I've loved working with computers ever since, but more than that I've loved living in the seams of things: form and function, intuition and logic, human and machine.",
     "turn": "",
     "middle": "I do a lot of thinking, sometimes to a fault. It's a running family joke, to the point that my wife bought me a t-shirt that says, \"Hold on, let me overthink this.\"\n\nBut I've come to believe hurry is toxic, and that there's a place for thoughtfulness in an era of instant, questionable solutions and constant pressure to go faster and do more. That's the kind of craftsman of technology I try to be: modern tools, built with old-fashioned standards.",
-    "closing": ""
+    "closing": "",
+    "beliefsHeading": "A few things I believe about AI",
+    "beliefs": [
+      {
+        "lead": "New AI makes things worse by default.",
+        "body": "More output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that."
+      },
+      {
+        "lead": "Expect to throw a lot of it away.",
+        "body": "Much of what gets built along the way is scaffolding, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper."
+      },
+      {
+        "lead": "If it doesn't compound, it doesn't pay.",
+        "body": "Find the one place where a small, well-built move takes work off people's plates and keeps paying off. Then build the next move on top of it."
+      }
+    ]
   }
 }

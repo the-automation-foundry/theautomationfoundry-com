@@ -106,7 +106,7 @@ function resolves(dist, path) {
 }
 
 function isBookingLink(a) {
-  return /\bdata-booking\b/i.test(a.attrs) || a.href === '#book' || /\bbook a fit call\b/i.test(a.text);
+  return /\bdata-booking\b/i.test(a.attrs) || a.href === '#book' || /\bbook a (first hour|fit call)\b/i.test(a.text);
 }
 
 function publishedPosts(dist) {

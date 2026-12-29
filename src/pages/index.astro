@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
-import SubscribeForm from '../components/SubscribeForm.astro';
 import Ozarks from '../components/home/Ozarks.astro';
-import Sheet from '../components/home/Sheet.astro';
+import Bridge from '../components/home/Bridge.astro';
+import Arrow from '../components/home/Arrow.astro';
 import Mark from '../components/home/Mark.astro';
 import hero from '../data/hero.json';
 import '../styles/home.css';
@@ -12,6 +12,7 @@ import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
 import { offer as rawOffer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
 import nickProfile from '../nick-profile.jpg';
+import nickFace from '../nick-face.webp';
 
 // Offer page. The copy follows the v1 positioning brief, which is kept in a private repo.
 // Sections 3, 4 and 8, the proof slots and the booking link are the operator's: they live in
@@ -22,6 +23,25 @@ const curl = (t: string) => t.replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '�
 const curlAll = <T,>(v: T): T =>
   (typeof v === 'string' ? curl(v) : Array.isArray(v) ? v.map(curlAll) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curlAll(x)])) : v) as T;
 const offer = curlAll(rawOffer);
+
+const questions = [
+  {
+    q: "What should I expect from the first hour?",
+    a: "An hour of straight talk about what’s going on, why now, what options and decisions are in front of you, and whether I’m the right person to help you navigate those. It’s paid because undivided attention is hard to come by, and people deserve it when they’re talking through something that matters. For that hour, you have all of mine (imho, a free call tends to turn into a sales pitch, or into advice given without the context to make it good). If you go ahead with Next move, the $250 comes off it.",
+  },
+  {
+    q: "What if it isn’t a fit?",
+    a: "I’ll tell you, and point you to someone or something better if I know of one. And if the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.",
+  },
+  {
+    q: "What systems and tools do you work with?",
+    a: "Whatever you already run, wherever that makes sense. I’ll recommend an off-the-shelf tool before a custom build, and anything I build lives in systems you own, with documentation your team can follow without me.",
+  },
+  {
+    q: "What happens to our data?",
+    a: "Your data stays in systems you own (that’s a core principle for me). I’ll help you work through informed decisions about what goes where and how to keep it all secure and protected. I personally observe rigorous security policies to make sure I’m never the weak point in your security.",
+  },
+];
 
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 const hasPosts = posts.length > 0;
@@ -47,10 +67,18 @@ const structuredData = siteGraph({
       <Ozarks />
       <div class="hero-copy">
         <h1>{hero.h1}</h1>
-        <p class="hero-lead">{hero.lead}</p>
+        <ul class="beats" role="list">
+          {hero.beats.map((b, i) => (
+            <li style={`--i:${i}`}>
+              {i > 0 && <svg class="beat-rule" viewBox="0 0 700 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4.6C60 2.4 118 5.9 190 3.9S322 2.6 392 4.7 530 5.8 596 3.4 672 3.6 699 4.4" /></svg>}
+              <Arrow />
+              <p><b>{b.lead}</b> {b.body}</p>
+            </li>
+          ))}
+        </ul>
         <div class="actions">
-          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
-          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a fit call · $250, one hour</span>}
+          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a first hour · $250</a>}
+          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a first hour · $250</span>}
           <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
         </div>
       </div>
@@ -58,71 +86,75 @@ const structuredData = siteGraph({
   </section>
 
   <!-- ─── 2. The Project and why now ─── -->
-  <section class="now rule">
-    <h2>It works because your people make it work.</h2>
-    <div class="now-body">
-      <p>
-        The renewal goes out on time because one person remembers it. The same order gets typed into three places. There’s a spreadsheet only one of you really understands. You’ve built something good this way, and every year you grow, it asks a little more of everyone.
-      </p>
-      <p>
-        AI has helped in places. A few of your people may have become real power users, with their own prompts and tricks. But what they’ve learned lives in their heads and their chat history, and the work that runs the business still goes through the same tools and the same hand-offs.
-      </p>
+  <section class="now">
+    <div data-draw class="plan plan-now">
+      <div class="cell now-head">
+        <h2 class="now-question">Six in 10 business owners say their people use public AI tools for work. Only 36% have a written policy for it.<a class="note-ref" href="#policy-note" aria-label="Source and note">*</a><br />
+          <span class="circled">Does this sound familiar?<Mark kind="circle" /></span></h2>
+      </div>
+      <div class="cell now-col">
+        <h3>The good</h3>
+        <p>AI is already earning its keep. A few of your people have become real power users, with their own prompts and tricks. Drafts come faster, research takes minutes, and jobs that used to eat an afternoon now fit between meetings.</p>
+      </div>
+      <div class="cell now-col">
+        <h3>The bad</h3>
+        <p>But what they’ve learned lives in their heads and their chat history. The renewal still goes out on time because one person remembers it. The same order still gets typed into three places. There’s still a spreadsheet only one of you really understands. You’ve built something good this way, and every year you grow, it asks a little more of everyone.</p>
+      </div>
+      <div class="cell now-col">
+        <h3>The ugly</h3>
+        <p>And the risk cuts both ways. Hold back too cautiously and you fall behind the businesses that worked it out. Let it run without guardrails and you risk losing customer trust from shoddy output or worse, being the subject of the next security breach. Neither one is going to cut it.</p>
+      </div>
+      <div class="cell now-foot">
+        <p class="now-note" id="policy-note">* <a href="https://finance.yahoo.com/technology/ai/articles/nationwide-survey-businesses-using-ai-130000686.html" target="_blank" rel="noopener">Nationwide survey of small and mid-market business owners, July 2026</a>. And importantly, a policy is only a document… it can’t tell you whether the work got any better, what the spend is returning, or whether one person’s good idea ever reaches the rest of the team.</p>
+      </div>
     </div>
-    <p class="now-question">
-      And the new year brings the same question back to the planning list:<br /> <span class="circled">what are we actually doing with AI?<Mark kind="circle" /></span>
-    </p>
   </section>
 
-  <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
+  <!-- ─── 3. The options, and a new model (operator-owned: src/content/offer.json) ─── -->
   <section class="view">
-    {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
     <div data-draw class="plan plan-view">
-      <div class="cell view-head"><h2>{offer.section3.heading}</h2></div>
-      <div class="cell view-body">{paragraphs(offer.section3.body).map((p) => <p>{p}</p>)}</div>
-      {offer.section3.options.length > 0 && <div class="cell options-head"><h3>{offer.section3.optionsHeading}</h3></div>}
+      <div class="cell options-head"><h3>{offer.section3.optionsHeading}</h3></div>
       {offer.section3.options.map((option, i) => (
         <div class={`cell option option-${i}`}>
           <h4>{option.title}</h4>
           <p>{option.body}</p>
         </div>
       ))}
+      <div class="cell new-model"><h3>{offer.section3.modelHeading}</h3></div>
+      <div class="cell model-any">
+        <h4>{offer.section3.anyHeading}</h4>
+        <ul>{offer.section3.any.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+      </div>
+      <div class="cell model-me">
+        <div class="model-who">
+          <Image src={nickFace} alt="" width={144} height={144} loading="lazy" />
+          <h4>{offer.section3.meHeading}</h4>
+        </div>
+        <ul>{offer.section3.me.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+      </div>
     </div>
   </section>
 
   <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ───
-       The foundry from above: the drawing office, the pattern shop and the casting floor are the three steps. -->
+       The bridge goes up as you scroll, and each step arrives with its stage of the work. -->
   <section class="ladder">
-    {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
-    <h2>{offer.section4.heading}</h2>
-    <div class="works">
-      <div class="works-floor" data-track="enter" aria-hidden="true"><div class="works-tilt">
-        <Sheet name="foundry-plan" widths={[1920, 1400]} sizes="(min-width: 1240px) 1240px, 100vw" class="works-plan" />
-        <Sheet name="foundry" widths={[2400, 1400]} sizes="(min-width: 1240px) 1240px, 100vw" class="works-paint" />
-      </div></div>
-      <ol data-draw class="plan plan-steps">
-        {offer.section4.steps.map((step, i) => (
-          <li class="cell">
-            <div class={`bay bay-${i}`} aria-hidden="true"></div>
-            <h3>{step.title}</h3>
-            <p class="meta">{step.meta}</p>
-            <p>{step.body}</p>
-          </li>
-        ))}
-      </ol>
+    <div class="build" data-build>
+      <div class="build-stage">
+        <h2>{offer.section4.heading}</h2>
+        <Bridge />
+        <ol class="offers">
+          {offer.section4.steps.map((step, i) => (
+            <li class={`o${i + 1}`}>
+              <span class="num" aria-hidden="true">{i + 1}</span>
+              <h3>{step.title}</h3>
+              <p class="meta">{step.meta}</p>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
-  </section>
-
-  <!-- ─── The crossing: what the work leaves behind ─── -->
-  <section class="span">
-    <div class="span-copy">
-      <h2>What’s left standing is yours.</h2>
-      <p>A solid way across, from the tools and workarounds you run on today to the business you set out to build. It’s made for your ground, and your people can look after it without me.</p>
-    </div>
-    <div class="span-scene" data-track="enter" aria-hidden="true">
-      <Sheet name="gap" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="gap" night />
-      <Sheet name="bridge-plan" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="bridge-plan" />
-      <Sheet name="bridge" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="bridge" night />
-    </div>
+    {showMarks && <p class="works-more"><span data-operator-mark class="text-link" title="Preview only: this page doesn’t exist yet">Read more about the Automation Foundry process</span></p>}
   </section>
 
   <!-- ─── 5. Work I’ve done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
@@ -141,33 +173,28 @@ const structuredData = siteGraph({
       </div>
     </section>
   )}
-  {showMarks && !hasProof && (
-    <section class="proof-empty">
-      <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I’ve done" is off the page until it has one vignette or testimonial.</p>
-    </section>
-  )}
 
   <!-- ─── 6. Who this is for ─── -->
   <section class="fit">
    <div data-draw class="plan plan-fit">
     <div class="cell fit-yes">
-      <h2>It’s for you if</h2>
+      <h2>It’s for you if:</h2>
       <ul>
         {[
-          "You run an established business that’s too small for a full-time technical lead and too dependent on its systems to keep improvising.",
+          "You run an established business that’s too small for a full-time Head of AI but too stretched to keep improvising.",
           "Your team is already using AI, but it hasn’t changed how the business actually runs.",
           "You’d do this with real care yourself if you had the time.",
-          "You’d rather own what gets built than rent it.",
+          "You want the keys and the documentation to everything that gets built, so no agency rate hike or vanished developer can leave you stuck.",
         ].map((t) => <li><Mark kind="tick" />{t}</li>)}
       </ul>
     </div>
     <div class="cell fit-no">
-      <h2>It’s probably not for you if</h2>
+      <h2>It’s probably not for you if:</h2>
       <ul>
         {[
-          "You need a company-wide ERP or a cross-department systems program.",
-          "You want a vendor-supplied team, or someone on call around the clock.",
-          "Your procurement needs industry case studies and credentials before a first conversation.",
+          "You need a company-wide ERP, or a systems program that spans every department.",
+          "You want a full crew on the job, or someone who’ll pick up at 2 a.m.",
+          "Your procurement team needs credentials and case studies from your industry on file before we can talk.",
         ].map((t) => <li><Mark kind="cross" />{t}</li>)}
       </ul>
     </div>
@@ -189,14 +216,17 @@ const structuredData = siteGraph({
       />
     </figure>
     <div class="cell about-copy">
-      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 8: about you. It starts as draft 2.</p>}
       <h2>{offer.section8.heading}</h2>
       <p>{offer.section8.opening}</p>
       {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
-      {showMarks && paragraphs(offer.section8.turn).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · the turn: one specific moment. Off the page while empty.</p>}
       {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
+      {offer.section8.beliefs.length > 0 && (
+        <h3 class="believe">{offer.section8.beliefsHeading}</h3>
+        <ul class="takes-list" role="list">
+          {offer.section8.beliefs.map((b) => <li><Arrow /><p><b>{b.lead}</b> {b.body}</p></li>)}
+        </ul>
+      )}
       {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
-      {showMarks && paragraphs(offer.section8.closing).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · one closing line. Off the page while empty.</p>}
     </div>
    </div>
   </section>
@@ -208,10 +238,10 @@ const structuredData = siteGraph({
         <div class="cell book-head">
           <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
         </div>
-        <div class="cell book-price"><p><b>$250</b> for the fit call</p></div>
-        <div class="cell book-credit"><p>Credited toward Next Move if we go further.</p></div>
+        <div class="cell book-price"><p><b>$250</b> for the first hour</p></div>
+        <div class="cell book-credit"><p>Credited toward Next move if we go further.</p></div>
         <div class="cell book-act">
-          {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a> : <span class="btn-accent">Book a fit call</span>}
+          {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a> : <span class="btn-accent">Book a first hour</span>}
           {!bookingUrl && <p class="operator-mark">The button is a preview. It and this section stay off the live page until the booking link is set (Keystatic → Offer page).</p>}
         </div>
       </div>
@@ -221,44 +251,31 @@ const structuredData = siteGraph({
   <!-- ─── 7. Questions (below the call to action, per Nick’s review) ─── -->
   <section class="questions">
     <h2>Questions</h2>
-    <dl>
-        <div>
-          <dt>Why is the fit call paid?</dt>
-          <dd>Because it’s real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.</dd>
-        </div>
-        <div>
-          <dt>What if it isn’t a fit?</dt>
-          <dd>I’ll tell you, and point you to someone or something better if I know of one.</dd>
-        </div>
-        <div>
-          <dt>What happens to our data?</dt>
-          <dd>Your data stays in systems you own. I’m careful about access and permissions, and I treat it as part of the job to make sure I’m never the weak point in your security.</dd>
-        </div>
-        <div>
-          <dt>What won’t you do?</dt>
-          <dd>Sell you a transformation plan. Build something only I can run. Recommend a custom build when an off-the-shelf tool would do.</dd>
-        </div>
-    </dl>
-  </section>
-
-  <section class="reach rule">
-    <div id="contact" class="reach-contact">
-      <h2>Not ready for a call? Just say hi.</h2>
-      <p>
-        If you have a question, or you’d just like to meet, send me a note. I read every message and reply myself.
-      </p>
-      <ContactForm context="home" messagePlaceholder="What’s on your mind?" bare />
-    </div>
-    <div id="newsletter" class="reach-news">
-      <SubscribeForm context="home" />
+    <aside id="contact" class="say-hi">
+      <h3>Not ready for a call? Just say hi.</h3>
+      <p>If you have a question I haven’t answered here, or you’d just like to say hello, send me a note. I read every message and reply myself.</p>
+      {/* The form opens in place until there is a Contact page to link to. */}
+      <details class="say-form">
+        <summary><span class="text-link">Send me a note</span></summary>
+        <ContactForm context="home" messagePlaceholder="What’s on your mind?" bare />
+      </details>
+    </aside>
+    <div class="faq">
+      {questions.map((item, i) => (
+        <details open={i === 0}>
+          <summary><h3>{item.q}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c2.200 2.600 4.600 5 7 7 2.300-2.100 4.700-4.500 7-7.200" /></svg></summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
     </div>
   </section>
 
 </div>
 
 <script>
-  import { mountScenes } from '../scripts/scene';
+  import { mountScenes, mountBuild } from '../scripts/scene';
   mountScenes();
+  mountBuild();
   // Pen marks draw once, when seen. Without this script they are simply already drawn.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {

@@ -35,3 +35,29 @@ export function mountScenes() {
   addEventListener('resize', wake);
   wake();
 }
+
+/** The bridge stage. `.building` pins it; --p on [data-build] runs 0 to 1 as the bridge goes up.
+    Without this (reduced motion, short windows) the finished bridge shows with the steps below it. */
+export function mountBuild() {
+  const el = document.querySelector<HTMLElement>('[data-build]');
+  const stage = el?.firstElementChild as HTMLElement | null;
+  if (!el || !stage || innerHeight < 600 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('building');
+  let now = -1, frame = 0;
+  const target = () => {
+    const top = parseFloat(getComputedStyle(stage).top) || 0, run = el.offsetHeight - stage.offsetHeight;
+    const from = top + innerHeight * 0.3;                          // start just before the stage pins, finish just before it lets go
+    return clamp((from - el.getBoundingClientRect().top) / (from - top + run * 0.93));
+  };
+  const step = () => {
+    frame = 0;
+    const goal = target();
+    const next = now < 0 || Math.abs(goal - now) < 0.0008 ? goal : now + (goal - now) * 0.14;
+    if (next !== now) { now = next; el.style.setProperty('--p', next.toFixed(4)); }
+    if (now !== goal) frame = requestAnimationFrame(step);
+  };
+  const wake = () => { frame ||= requestAnimationFrame(step); };
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  wake();
+}

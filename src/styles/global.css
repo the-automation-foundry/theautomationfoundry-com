@@ -5,14 +5,14 @@
    Brand: Deep Current, turned up (proposed v2, light first)
    Same hues as v1, more saturated, plus a moss green and a paper ground.
    Typefaces loaded via <link> in BaseLayout.astro
-   (Literata for display, Manrope for body/UI, La Belle Aurore for margin notes only)
+   (Literata for display, Manrope for body/UI, Patrick Hand SC, italic, for short accents)
    ───────────────────────────────────────────── */
 
 @theme {
   --font-heading: "Literata", Georgia, "Times New Roman", serif;
   --font-body: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --font-hand: "La Belle Aurore", "Segoe Script", cursive;
+  --font-hand: "Patrick Hand SC", "Segoe Print", cursive;
 
   /* Palette */
   --color-base: #f5f3ec;          /* Limestone, lightened — page */
