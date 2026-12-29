@@ -1,0 +1,20 @@
+---
+// The hero scene: six painted sheets, cut and stacked. Each one sets down in turn on arrival;
+// scrolling lifts the viewpoint, so near sheets sink and the valley opens up (src/scripts/scene.ts).
+import Sheet from './Sheet.astro';
+---
+<div class="scene" aria-hidden="true">
+  {[1, 2, 3, 4, 5, 6].map((n) => (
+    <div class={`sheet s${n}`}><Sheet name={`l${n}`} widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" eager /></div>
+  ))}
+</div>
+<script is:inline>
+  // Hold the entrance until every sheet has arrived, so they set down in order on a slow connection too.
+  (function () {
+    var scene = document.querySelector('.scene');
+    var go = function () { scene.classList.remove('is-waiting'); };
+    scene.classList.add('is-waiting');
+    Promise.all([].map.call(scene.querySelectorAll('img'), function (i) { return i.decode().catch(function () {}); })).then(go);
+    setTimeout(go, 4000);
+  })();
+</script>

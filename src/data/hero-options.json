@@ -1,0 +1,29 @@
+{
+  "live": "free",
+  "options": [
+    {
+      "id": "free",
+      "name": "Free your people",
+      "h1": "Free your people for the work only they can do.",
+      "lead": "I’m Nick Parsons, a fractional technology lead for owner-led businesses. I find what’s standing in the way, build the way across with you, and leave you with something you own and can run without me."
+    },
+    {
+      "id": "far-side",
+      "name": "The far side",
+      "h1": "There’s a better business on the far side of the one you’re running.",
+      "lead": "You can probably see it from here: people doing the work they’re best at, and a business that grows without wearing them out. I’m Nick Parsons, a fractional technology lead for owner-led businesses. I build the way across."
+    },
+    {
+      "id": "hold",
+      "name": "Stop holding it together",
+      "h1": "Build a business you don’t have to hold together.",
+      "lead": "You’ve carried it this far on memory, workarounds and good people staying late. I’m Nick Parsons, a fractional technology lead for owner-led businesses. I help you build what carries it from here, so you and your team are free to do your best work."
+    },
+    {
+      "id": "deserve",
+      "name": "As good as your people",
+      "h1": "Your people are better than the systems they work in.",
+      "lead": "Give them systems worthy of the work and watch what they do with the room. I’m Nick Parsons, a fractional technology lead for owner-led businesses. I find the one change that opens things up, build it with you, and leave it in your hands."
+    }
+  ]
+}

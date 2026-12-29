@@ -3,10 +3,11 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
-import LandBlock from '../components/home/LandBlock.astro';
+import Ozarks from '../components/home/Ozarks.astro';
+import Sheet from '../components/home/Sheet.astro';
+import Crossing from '../components/home/Crossing.astro';
 import Mark from '../components/home/Mark.astro';
-import Profile from '../components/home/Profile.astro';
-import figures from '../data/figures.json';
+import hero from '../data/hero-options.json';
 import '../styles/home.css';
 import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
@@ -23,6 +24,8 @@ const curlAll = <T,>(v: T): T =>
   (typeof v === 'string' ? curl(v) : Array.isArray(v) ? v.map(curlAll) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curlAll(x)])) : v) as T;
 const offer = curlAll(rawOffer);
 
+const live = hero.options.find((o) => o.id === hero.live)!;
+
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 const hasPosts = posts.length > 0;
 
@@ -36,26 +39,31 @@ const structuredData = siteGraph({
 
 <BaseLayout
   title="The Automation Foundry"
-  description="Nick Parsons is a fractional technology lead who helps owner-led businesses turn the AI they already pay for into something that runs part of the business."
+  description="Nick Parsons is a fractional technology lead for owner-led businesses. He finds what’s standing in the way, builds the way across with you, and leaves you with something you own and can run."
   structuredData={structuredData}
 >
 <div class="home">
 
   <!-- ─── 1. Header ─── -->
-  <section class="hero">
-    <div class="hero-copy">
-      <h1>Turn the AI you’re already paying for into something that runs part of your business.</h1>
-      <p class="hero-lead">
-        I’m Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what’s worth fixing first, build it with you, and leave you able to run it yourself.
-      </p>
-      <div class="actions">
-        {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
-        {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a fit call · $250, one hour</span>}
-        <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
+  <section class="hero" data-track="pin">
+    <div class="hero-pin">
+      <Ozarks />
+      <div class="hero-copy">
+        <h1 data-hero-h1>{live.h1}</h1>
+        <p class="hero-lead" data-hero-lead>{live.lead}</p>
+        <div class="actions">
+          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
+          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a fit call · $250, one hour</span>}
+          <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
+        </div>
       </div>
-      {showMarks && !bookingUrl && <p data-operator-mark class="operator-mark">The button is a preview. It and the closing section stay off the live page until the booking link is set (Keystatic → Offer page).</p>}
+  {showMarks && (
+    <aside data-operator-mark class="picker" aria-label="Preview only: headline options">
+      <span>Preview only · headline</span>
+      {hero.options.map((o) => <button type="button" data-pick={o.id} data-h1={o.h1} data-lead={o.lead} aria-pressed={o.id === hero.live ? 'true' : 'false'}>{o.name}</button>)}
+    </aside>
+  )}
     </div>
-    <LandBlock />
   </section>
 
   <!-- ─── 2. The Project and why now ─── -->
@@ -76,44 +84,54 @@ const structuredData = siteGraph({
 
   <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
   <section class="view">
-    <svg class="band" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-draw>
-      {figures.band.map(([level, d]) => <path d={d as string} class={Number(level) % 4 === 2 ? 'index' : undefined} />)}
-    </svg>
-    <div class="view-copy">
-      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
-      <h2>{offer.section3.heading}</h2>
-      <div class="view-body">{paragraphs(offer.section3.body).map((p) => <p>{p}</p>)}</div>
+    {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
+    <div data-draw class="plan plan-view">
+      <div class="cell view-head"><h2>{offer.section3.heading}</h2></div>
+      <div class="cell view-body">{paragraphs(offer.section3.body).map((p) => <p>{p}</p>)}</div>
+      {offer.section3.options.length > 0 && <div class="cell options-head"><h3>{offer.section3.optionsHeading}</h3></div>}
+      {offer.section3.options.map((option, i) => (
+        <div class={`cell option option-${i}`}>
+          {i < 4 && <Crossing n={i} />}
+          <h4>{option.title}</h4>
+          <p>{option.body}</p>
+        </div>
+      ))}
     </div>
-    {offer.section3.options.length > 0 && (
-      <div class="options">
-        <h3>{offer.section3.optionsHeading}</h3>
-        <dl>
-          {offer.section3.options.map((option) => (
-            <div>
-              <dt>{option.title}</dt>
-              <dd>{option.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    )}
   </section>
 
-  <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ─── -->
+  <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ───
+       The foundry from above: the drawing office, the pattern shop and the casting floor are the three steps. -->
   <section class="ladder">
-    <div class="ladder-in">
-      {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
-      <h2>{offer.section4.heading}</h2>
-      <Profile />
-      <ol>
-        {offer.section4.steps.map((step) => (
-          <li>
+    {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
+    <h2>{offer.section4.heading}</h2>
+    <div class="works">
+      <div class="works-floor" data-track="enter" aria-hidden="true"><div class="works-tilt">
+        <Sheet name="foundry-plan" widths={[1920, 1400]} sizes="(min-width: 1240px) 1240px, 100vw" class="works-plan" />
+        <Sheet name="foundry" widths={[2400, 1400]} sizes="(min-width: 1240px) 1240px, 100vw" class="works-paint" />
+      </div></div>
+      <ol data-draw class="plan plan-steps">
+        {offer.section4.steps.map((step, i) => (
+          <li class="cell">
+            <div class={`bay bay-${i}`} aria-hidden="true"></div>
             <h3>{step.title}</h3>
             <p class="meta">{step.meta}</p>
             <p>{step.body}</p>
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+
+  <!-- ─── The crossing: what the work leaves behind ─── -->
+  <section class="span">
+    <div class="span-copy">
+      <h2>What’s left standing is yours.</h2>
+      <p>A solid way across, from the tools and workarounds you run on today to the business you set out to build. It’s made for your ground, and your people can look after it without me.</p>
+    </div>
+    <div class="span-scene" data-track="enter" aria-hidden="true">
+      <Sheet name="gap" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="gap" />
+      <Sheet name="bridge-plan" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="bridge-plan" />
+      <Sheet name="bridge" widths={[1920, 1200]} sizes="(max-width: 900px) 1200px, 100vw" class="bridge" />
     </div>
   </section>
 
@@ -141,7 +159,8 @@ const structuredData = siteGraph({
 
   <!-- ─── 6. Who this is for ─── -->
   <section class="fit">
-    <div class="fit-yes">
+   <div data-draw class="plan plan-fit">
+    <div class="cell fit-yes">
       <h2>It’s for you if</h2>
       <ul>
         {[
@@ -152,7 +171,7 @@ const structuredData = siteGraph({
         ].map((t) => <li><Mark kind="tick" />{t}</li>)}
       </ul>
     </div>
-    <div class="fit-no">
+    <div class="cell fit-no">
       <h2>It’s probably not for you if</h2>
       <ul>
         {[
@@ -162,11 +181,13 @@ const structuredData = siteGraph({
         ].map((t) => <li><Mark kind="cross" />{t}</li>)}
       </ul>
     </div>
+   </div>
   </section>
 
   <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
-  <section class="about rule">
-    <figure class="portrait">
+  <section class="about">
+   <div data-draw class="plan plan-about">
+    <figure class="cell portrait">
       <Image
         src={nickProfile}
         alt="Nick Parsons, founder of The Automation Foundry"
@@ -177,7 +198,7 @@ const structuredData = siteGraph({
         quality={82}
       />
     </figure>
-    <div class="about-copy">
+    <div class="cell about-copy">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 8: about you. It starts as draft 2.</p>}
       <h2>{offer.section8.heading}</h2>
       <p>{offer.section8.opening}</p>
@@ -187,16 +208,23 @@ const structuredData = siteGraph({
       {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
       {showMarks && paragraphs(offer.section8.closing).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · one closing line. Off the page while empty.</p>}
     </div>
+   </div>
   </section>
 
   <!-- ─── 9. Closing (off the live page until the booking link is set) ─── -->
   {(bookingUrl || showMarks) && (
     <section id="book" class="book" data-operator-mark={bookingUrl ? undefined : true}>
-      <div>
-        <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
-        <p>A fit call is $250, credited toward Next Move if we go further.</p>
+      <div data-draw class="plan plan-book">
+        <div class="cell book-head">
+          <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
+        </div>
+        <div class="cell book-price"><p><b>$250</b> for the fit call</p></div>
+        <div class="cell book-credit"><p>Credited toward Next Move if we go further.</p></div>
+        <div class="cell book-act">
+          {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a> : <span class="btn-accent">Book a fit call</span>}
+          {!bookingUrl && <p class="operator-mark">The button is a preview. It and this section stay off the live page until the booking link is set (Keystatic → Offer page).</p>}
+        </div>
       </div>
-      {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a> : <span class="btn-accent">Book a fit call</span>}
     </section>
   )}
 
@@ -236,14 +264,22 @@ const structuredData = siteGraph({
     </div>
   </section>
 
-  <p class="credit">Terrain from USGS elevation data. Rivers © <a href="https://www.openstreetmap.org/copyright" class="underline">OpenStreetMap contributors</a>.</p>
-  <canvas class="grass" data-grass aria-hidden="true"></canvas>
 </div>
 
 <script>
-  import { mountGrass } from '../scripts/grass';
-  const grass = document.querySelector<HTMLCanvasElement>('[data-grass]');
-  if (grass) mountGrass(grass);
+  import { mountScenes } from '../scripts/scene';
+  mountScenes();
+  // Preview only: try each headline in place. The buttons are not in a production build.
+  const picks = document.querySelectorAll<HTMLButtonElement>('[data-pick]');
+  const pick = (b: HTMLButtonElement) => {
+    document.querySelector('[data-hero-h1]')!.textContent = b.dataset.h1!;
+    document.querySelector('[data-hero-lead]')!.textContent = b.dataset.lead!;
+    picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  };
+  picks.forEach((b) => {
+    b.addEventListener('click', () => { pick(b); scrollTo({ top: 0, behavior: 'smooth' }); });
+    if (location.hash === `#hero-${b.dataset.pick}`) pick(b);
+  });
   // Pen marks draw once, when seen. Without this script they are simply already drawn.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {

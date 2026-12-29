@@ -1,0 +1,17 @@
+---
+// One painted sheet, in two widths. Decorative: the words on the page carry the meaning.
+interface Props { name: string; widths: [number, number]; sizes?: string; class?: string; eager?: boolean; alt?: string; ratio?: [number, number] }
+const { name, widths: [big, small], sizes = '100vw', class: cls, eager = false, alt = '', ratio = [1920, 1088] } = Astro.props;
+---
+<img
+  class={cls}
+  src={`/scene/${name}-${small}.avif`}
+  srcset={`/scene/${name}-${small}.avif ${small}w, /scene/${name}-${big}.avif ${big}w`}
+  sizes={sizes}
+  width={ratio[0]}
+  height={ratio[1]}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  draggable="false"
+/>

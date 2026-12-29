@@ -1,0 +1,25 @@
+---
+// The four options, drawn as four ways over the same gap.
+interface Props { n: number }
+const { n } = Astro.props;
+---
+<svg class="crossing" viewBox="0 0 360 130" aria-hidden="true" data-draw>
+  <path pathLength="1" d="M0 50H96l4 14-6 16 8 18-5 28M360 50H264l-5 16 7 14-8 20 6 26" />
+  <path class="thin" pathLength="1" d="M10 50l-8 10M26 50l-12 15M42 50L26 70M58 50L40 73M74 50L56 74M90 50L72 74M350 50l8 10M334 50l12 15M318 50l16 20M302 50l18 23M286 50l18 24M270 50l18 24" />
+  <path class="water" pathLength="1" d="M108 120c14-5 24 5 38 0s24 5 38 0 24 5 38 0 18 4 30 0" />
+  {n === 0 && <>
+    <path class="thin dash" d="M100 50H260" />
+  </>}
+  {n === 1 && <>
+    <path pathLength="1" d="M90 47C140 72 220 72 270 47M90 30C140 57 220 57 270 30M90 50V26M270 50V26" />
+    <path class="thin" pathLength="1" d="M110 38v17M132 46v16M156 50v16M180 52v15M204 50v16M228 46v16M250 38v17" />
+  </>}
+  {n === 2 && <>
+    <path pathLength="1" d="M90 46H188M90 52H176M118 52V118M150 52V118M118 118L150 52M118 52L150 118M188 46l-5 3 6 3" />
+    <path class="thin" pathLength="1" d="M206 88l30-9M214 104l26 4M112 118H156M118 84H150" />
+  </>}
+  {n === 3 && <>
+    <path pathLength="1" d="M92 44H268M92 50H268M100 62C140 88 220 88 260 62M120 50V72M150 50V79M180 50V81M210 50V79M240 50V72" />
+    <path pathLength="1" d="M84 44V14H104V44M84 24H104M89 24V44M94 24V44M99 24V44M80 14H108" />
+  </>}
+</svg>

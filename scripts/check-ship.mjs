@@ -201,7 +201,8 @@ export function checkSite({ dist, contentPath = null, baselinePath = null, siteO
     const h1 = (html.replace(/<!--[\s\S]*?-->/g, '').match(/<h1\b/gi) || []).length;
     if (h1 !== 1) fail('build', 'a11y-h1', `${h1} <h1> elements on ${where} (want exactly 1)`);
     for (const img of html.match(/<img\b[^>]*>/gi) || []) {
-      if (!/\balt\s*=/i.test(img)) fail('build', 'a11y-alt', `Image with no alt on ${where}`);
+      if (!/\salt(?=[\s=>/])/i.test(img)) // a bare `alt` is an empty alt: decorative
+        fail('build', 'a11y-alt', `Image with no alt on ${where}`);
     }
     for (const a of anchors(html)) {
       const named = a.text || /\baria-label\s*=\s*["'][^"']+/i.test(a.attrs) || /\b(aria-label|alt)\s*=\s*["'][^"']+|<title>[^<]+/i.test(a.inner);
