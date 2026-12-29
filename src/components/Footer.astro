@@ -11,7 +11,7 @@ type Item = { label: string; href?: string };
 const all: { title: string; items: Item[] }[] = [
   { title: 'Work together', items: [{ label: 'Book a first hour', href: bookingUrl || undefined }, { label: 'Next move' }, { label: 'Case studies' }] },
   { title: 'Read', items: [{ label: 'Writing', href: hasPosts ? '/writing' : undefined }, { label: 'Field notes' }] },
-  { title: 'The Foundry', items: [{ label: 'Say hi', href: '/#contact' }, { label: 'About Nick' }, { label: 'LinkedIn' }] },
+  { title: 'The Foundry', items: [{ label: 'About Nick' }, { label: 'LinkedIn' }] },
 ];
 const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || showMarks) })).filter((c) => c.items.length);
 ---
@@ -37,7 +37,7 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
       </div>
       <p>Custom tech, built with care, so people have more room to do work that matters.</p>
     </div>
-    <nav class="foot-links" aria-label="Footer">
+    {columns.length > 0 && <nav class="foot-links" aria-label="Footer">
       {columns.map((c) => (
         <div class="foot-cell">
           <h2>{c.title}</h2>
@@ -46,7 +46,7 @@ const columns = all.map((c) => ({ ...c, items: c.items.filter((i) => i.href || s
           </ul>
         </div>
       ))}
-    </nav>
+    </nav>}
     <div class="foot-cell foot-base">
       <p>&copy; {year} The Automation Foundry</p>
       <p class="tag">Modern tools, old-fashioned standards.</p>
