@@ -3,6 +3,11 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
+import LandBlock from '../components/home/LandBlock.astro';
+import Mark from '../components/home/Mark.astro';
+import Profile from '../components/home/Profile.astro';
+import figures from '../data/figures.json';
+import '../styles/home.css';
 import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
 import { offer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
@@ -28,76 +33,77 @@ const structuredData = siteGraph({
   description="Nick Parsons is a fractional technology lead who helps owner-led businesses turn the AI they already pay for into something that runs part of the business."
   structuredData={structuredData}
 >
+<div class="home">
 
   <!-- ─── 1. Header ─── -->
-  <section class="relative overflow-hidden">
-    <div class="max-w-4xl mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24">
-      <p class="eyebrow mb-4">The Automation Foundry</p>
-      <h1 class="mb-6">
-        Turn the AI you're already paying for into something that runs part of your business.
-      </h1>
-      <p class="lead max-w-2xl mb-8">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Turn the AI you're already paying for into something that runs part of your business.</h1>
+      <p class="hero-lead">
         I'm Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what's worth fixing first, build it with you, and leave you able to run it yourself.
       </p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="actions">
         {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
-        <a href="#newsletter" class="text-sm underline underline-offset-4">{bookingUrl ? 'Or get the newsletter' : 'Get the newsletter'}</a>
+        {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a fit call · $250, one hour</span>}
+        <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
       </div>
-      {showMarks && !bookingUrl && <p data-operator-mark class="operator-mark">Booking link not set. The fit-call buttons and the closing section stay off the page until it is (Keystatic → Offer page → Fit-call booking link).</p>}
+      {showMarks && !bookingUrl && <p data-operator-mark class="operator-mark">The button is a preview. It and the closing section stay off the live page until the booking link is set (Keystatic → Offer page).</p>}
     </div>
+    <LandBlock />
   </section>
 
   <!-- ─── 2. The Project and why now ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-8">It can feel like everyone else is further ahead.</h2>
-      <p class="mb-4">
+  <section class="now rule">
+    <h2>It can feel like everyone else is further ahead.</h2>
+    <div class="now-body">
+      <p>
         You've bought the subscriptions. Some of your team use ChatGPT or Claude every day, and some never open it. It drafts the reports and summarizes the meetings.
       </p>
-      <p class="mb-4">
+      <p>
         A few of your people may have become real power users, with their own prompts and tricks. That's worth something, but it lives in their heads and their chat history. It doesn't add up to systems that move the whole business forward. The work that runs the business still goes through the same tools and the same hand-offs, with someone re-typing things at the end of the day.
       </p>
-      <p>
-        And the new year brings the same question back to the planning list: what are we actually doing with AI?
-      </p>
     </div>
+    <p class="now-question">
+      And the new year brings the same question back to the planning list: <span class="circled">what are we actually doing with AI?<Mark kind="circle" /></span>
+    </p>
   </section>
 
   <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+  <section class="view">
+    <svg class="strands" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true" data-draw>
+      {figures.strands.map((d, i) => <path d={d} vector-effect="non-scaling-stroke" class={i % 5 === 2 ? 'index' : i % 7 === 3 ? 'warm' : undefined} />)}
+    </svg>
+    <div class="view-copy">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
-      <h2 class="mb-8">{offer.section3.heading}</h2>
-      {paragraphs(offer.section3.body).map((p, i, all) => (
-        <p class={i === all.length - 1 ? 'mb-12' : 'mb-4'}>{p}</p>
-      ))}
-
-      {offer.section3.options.length > 0 && (
-        <>
-          <h3 class="mb-6">{offer.section3.optionsHeading}</h3>
-          <dl class="space-y-6">
-            {offer.section3.options.map((option) => (
-              <div>
-                <dt class="font-semibold mb-1">{option.title}</dt>
-                <dd>{option.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
+      <h2>{offer.section3.heading}</h2>
+      <div class="view-body">{paragraphs(offer.section3.body).map((p) => <p>{p}</p>)}</div>
     </div>
+    {offer.section3.options.length > 0 && (
+      <div class="options">
+        <h3>{offer.section3.optionsHeading}</h3>
+        <dl>
+          {offer.section3.options.map((option) => (
+            <div>
+              <dt>{option.title}</dt>
+              <dd>{option.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
   </section>
 
   <!-- ─── 4. How we'd work together (operator-owned: src/content/offer.json) ─── -->
-  <section class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
-    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24">
+  <section class="ladder">
+    <div class="ladder-in">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
-      <h2 class="mb-10">{offer.section4.heading}</h2>
-      <ol class="grid gap-8 md:grid-cols-3">
+      <h2>{offer.section4.heading}</h2>
+      <Profile />
+      <ol>
         {offer.section4.steps.map((step) => (
           <li>
-            <h3 class="mb-2">{step.title}</h3>
-            <p class="text-sm mb-3" style="color: var(--color-body-light);">{step.meta}</p>
+            <h3>{step.title}</h3>
+            <p class="meta">{step.meta}</p>
             <p>{step.body}</p>
           </li>
         ))}
@@ -107,130 +113,137 @@ const structuredData = siteGraph({
 
   <!-- ─── 5. Work I've done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
   {hasProof && (
-    <section class="border-t border-subtle">
-      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-        <h2 class="mb-8">{offer.proof.heading}</h2>
-        <div class="space-y-6">
-          {vignettes.map((v) => paragraphs(v).map((p) => <p>{p}</p>))}
-          {testimonials.map((t) => (
-            <figure>
-              <blockquote><p>{t.quote}</p></blockquote>
-              <figcaption class="text-sm mt-2" style="color: var(--color-body-light);">{t.name}{t.role && `, ${t.role}`}</figcaption>
-            </figure>
-          ))}
-          {hasPosts && <p><a href="/writing" class="underline underline-offset-4">Read how I think</a></p>}
-        </div>
+    <section class="proof">
+      <h2>{offer.proof.heading}</h2>
+      <div class="proof-body">
+        {vignettes.map((v) => <div class="vignette">{paragraphs(v).map((p) => <p>{p}</p>)}</div>)}
+        {testimonials.map((t) => (
+          <figure>
+            <blockquote><p>{t.quote}</p></blockquote>
+            <figcaption>{t.name}{t.role && `, ${t.role}`}</figcaption>
+          </figure>
+        ))}
+        {hasPosts && <p><a href="/writing" class="text-link">Read how I think</a></p>}
       </div>
     </section>
   )}
   {showMarks && !hasProof && (
-    <section class="border-t border-subtle">
-      <div class="max-w-3xl mx-auto px-6 py-10">
-        <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I've done" is off the page until it has one vignette or testimonial.</p>
-      </div>
+    <section class="proof-empty">
+      <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I've done" is off the page until it has one vignette or testimonial.</p>
     </section>
   )}
 
   <!-- ─── 6. Who this is for ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24 grid gap-12 md:grid-cols-2">
-      <div>
-        <h2 class="mb-6">It's for you if</h2>
-        <ul class="space-y-4">
-          <li>You run an established business that's too small for a full-time technical lead and too dependent on its systems to keep improvising.</li>
-          <li>Your team is already using AI, but it hasn't changed how the business actually runs.</li>
-          <li>You'd do this with real care yourself if you had the time.</li>
-          <li>You'd rather own what gets built than rent it.</li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="mb-6">It's probably not for you if</h2>
-        <ul class="space-y-4">
-          <li>You need a company-wide ERP or a cross-department systems program.</li>
-          <li>You want a vendor-supplied team, or someone on call around the clock.</li>
-          <li>Your procurement needs industry case studies and credentials before a first conversation.</li>
-        </ul>
-      </div>
+  <section class="fit">
+    <div class="fit-yes">
+      <h2>It's for you if</h2>
+      <ul>
+        {[
+          "You run an established business that's too small for a full-time technical lead and too dependent on its systems to keep improvising.",
+          "Your team is already using AI, but it hasn't changed how the business actually runs.",
+          "You'd do this with real care yourself if you had the time.",
+          "You'd rather own what gets built than rent it.",
+        ].map((t) => <li><Mark kind="tick" />{t}</li>)}
+      </ul>
+    </div>
+    <div class="fit-no">
+      <h2>It's probably not for you if</h2>
+      <ul>
+        {[
+          "You need a company-wide ERP or a cross-department systems program.",
+          "You want a vendor-supplied team, or someone on call around the clock.",
+          "Your procurement needs industry case studies and credentials before a first conversation.",
+        ].map((t) => <li><Mark kind="cross" />{t}</li>)}
+      </ul>
     </div>
   </section>
 
   <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+  <section class="about rule">
+    <figure class="portrait">
+      <Image
+        src={nickProfile}
+        alt="Nick Parsons, founder of The Automation Foundry"
+        width={720}
+        widths={[320, 480, 720]}
+        sizes="(min-width: 900px) 340px, 60vw"
+        formats={['avif', 'webp']}
+        quality={82}
+      />
+    </figure>
+    <div class="about-copy">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 8: about you. It starts as draft 2.</p>}
-      <h2 class="mb-8">{offer.section8.heading}</h2>
-      <figure class="float-right ml-5 mb-3 w-32 md:ml-12 md:mb-6 md:w-44">
-        <Image
-          src={nickProfile}
-          alt="Nick Parsons, founder of The Automation Foundry"
-          widths={[180, 260, 360]}
-          sizes="(min-width: 768px) 180px, 128px"
-          formats={['avif', 'webp']}
-          quality={82}
-          class="rounded-lg border w-full h-auto"
-          style="border-color: var(--color-border);"
-        />
-      </figure>
-      <p class="mb-4">{offer.section8.opening}</p>
-      {paragraphs(offer.section8.turn).map((p) => <p class="mb-4">{p}</p>)}
+      <h2>{offer.section8.heading}</h2>
+      <p>{offer.section8.opening}</p>
+      {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
       {showMarks && paragraphs(offer.section8.turn).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · the turn: one specific moment. Off the page while empty.</p>}
-      {paragraphs(offer.section8.middle).map((p) => <p class="mb-4">{p}</p>)}
+      {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
       {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
       {showMarks && paragraphs(offer.section8.closing).length === 0 && <p data-operator-mark class="operator-mark">Yours to write · one closing line. Off the page while empty.</p>}
-      <div class="clear-both"></div>
     </div>
   </section>
 
-  <!-- ─── 9. Closing (off the page until the booking link is set) ─── -->
-  {bookingUrl && (
-    <section id="book" class="border-t border-subtle" style="background-color: var(--color-primary-faint);">
-      <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-        <h2 class="mb-4">Start with one hour.</h2>
-        <p class="mb-8">A fit call is $250, credited toward Next Move if we go further.</p>
-        <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a>
+  <!-- ─── 9. Closing (off the live page until the booking link is set) ─── -->
+  {(bookingUrl || showMarks) && (
+    <section id="book" class="book" data-operator-mark={bookingUrl ? undefined : true}>
+      <div>
+        <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
+        <p>A fit call is $250, credited toward Next Move if we go further.</p>
       </div>
+      {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a fit call</a> : <span class="btn-accent">Book a fit call</span>}
     </section>
   )}
 
-  <section id="contact" class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-4">Not ready for a call? Just say hi.</h2>
-      <p class="mb-10">
-        If you have a question, or you'd just like to meet, send me a note. I read every message and reply myself.
-      </p>
-      <ContactForm context="home" messagePlaceholder="What's on your mind?" />
-    </div>
+  <!-- ─── 7. Questions (below the call to action, per Nick's review) ─── -->
+  <section class="questions">
+    <h2>Questions</h2>
+    <dl>
+        <div>
+          <dt>Why is the fit call paid?</dt>
+          <dd>Because it's real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn't worth it to you, tell me and I'll refund it, no questions asked.</dd>
+        </div>
+        <div>
+          <dt>What if it isn't a fit?</dt>
+          <dd>I'll tell you, and point you to someone or something better if I know of one.</dd>
+        </div>
+        <div>
+          <dt>What happens to our data?</dt>
+          <dd>Your data stays in systems you own. I'm careful about access and permissions, and I treat it as part of the job to make sure I'm never the weak point in your security.</dd>
+        </div>
+        <div>
+          <dt>What won't you do?</dt>
+          <dd>Sell you a transformation plan. Build something only I can run. Recommend a custom build when an off-the-shelf tool would do.</dd>
+        </div>
+    </dl>
   </section>
 
-  <section id="newsletter" class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
+  <section class="reach rule">
+    <div id="contact" class="reach-contact">
+      <h2>Not ready for a call? Just say hi.</h2>
+      <p>
+        If you have a question, or you'd just like to meet, send me a note. I read every message and reply myself.
+      </p>
+      <ContactForm context="home" messagePlaceholder="What's on your mind?" bare />
+    </div>
+    <div id="newsletter" class="reach-news">
       <SubscribeForm context="home" />
     </div>
   </section>
 
-  <!-- ─── 7. Questions (below the call to action, per Nick's review) ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <h2 class="mb-10">Questions</h2>
-      <dl class="space-y-8">
-        <div>
-          <dt class="font-semibold mb-2">Why is the fit call paid?</dt>
-          <dd>Because it's real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn't worth it to you, tell me and I'll refund it, no questions asked.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-2">What if it isn't a fit?</dt>
-          <dd>I'll tell you, and point you to someone or something better if I know of one.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-2">What happens to our data?</dt>
-          <dd>Your data stays in systems you own. I'm careful about access and permissions, and I treat it as part of the job to make sure I'm never the weak point in your security.</dd>
-        </div>
-        <div>
-          <dt class="font-semibold mb-2">What won't you do?</dt>
-          <dd>Sell you a transformation plan. Build something only I can run. Recommend a custom build when an off-the-shelf tool would do.</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
+  <p class="credit">Terrain from USGS elevation data. Rivers © <a href="https://www.openstreetmap.org/copyright" class="underline">OpenStreetMap contributors</a>.</p>
+  <canvas class="grass" data-grass aria-hidden="true"></canvas>
+</div>
 
+<script>
+  import { mountGrass } from '../scripts/grass';
+  const grass = document.querySelector<HTMLCanvasElement>('[data-grass]');
+  if (grass) mountGrass(grass);
+  // Pen marks draw once, when seen. Without this script they are simply already drawn.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-draw]').forEach((el) => { el.classList.add('to-draw'); io.observe(el); });
+  }
+</script>
 </BaseLayout>
