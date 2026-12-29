@@ -160,14 +160,16 @@ const structuredData = siteGraph({
       <p>{offer.section8.opening}</p>
       {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
       {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
-      {offer.section8.beliefs.length > 0 && (
+      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
+    </div>
+    {offer.section8.beliefs.length > 0 && (
+      <div class="cell believe-box">
         <h3 class="believe">{offer.section8.beliefsHeading}</h3>
         <ul class="takes-list" role="list">
           {offer.section8.beliefs.map((b) => <li><Arrow /><p><b>{b.lead}</b> {b.body}</p></li>)}
         </ul>
-      )}
-      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
-    </div>
+      </div>
+    )}
    </div>
   </section>
 
@@ -245,10 +247,9 @@ const structuredData = siteGraph({
           <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
         </div>
         <div class="cell book-price"><p><b>$250</b> for the first hour</p></div>
-        <div class="cell book-credit"><p>Credited toward Next move if we go further.</p></div>
+        <div class="cell book-credit"><p>Credited toward your next move if we go further.</p></div>
         <div class="cell book-act">
           {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a> : <span class="btn-accent">Book a first hour</span>}
-          {!bookingUrl && <p class="operator-mark">The button is a preview. It and this section stay off the live page until the booking link is set (Keystatic → Offer page).</p>}
         </div>
       </div>
     </section>
