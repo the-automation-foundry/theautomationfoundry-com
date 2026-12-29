@@ -32,7 +32,7 @@ export const bookingUrl: string | null = filled(offer.bookingUrl) ? offer.bookin
 
 export const vignettes = (offer.proof?.vignettes ?? []).filter(filled);
 export const testimonials = (offer.proof?.testimonials ?? []).filter((t) => filled(t?.quote) && filled(t?.name));
-export const hasProof = vignettes.length > 0 || testimonials.length > 0;
+export const hasProof = vignettes.length > 0 || testimonials.length > 1;   // the first one sits by the booking box
 
 // Operator marks show in local dev and on Netlify deploy previews, never in a
 // production build. The ship gate fails if one reaches the built site.

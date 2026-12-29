@@ -78,7 +78,7 @@ export default config({
           },
           {
             label: "Section 5: Work I've done",
-            description: 'The whole section stays off the page until there is at least one vignette or testimonial.',
+            description: 'The whole section stays off the page until there is at least one vignette or a second testimonial. The first testimonial shows beside the booking box.',
           },
         ),
         section8: fields.object(

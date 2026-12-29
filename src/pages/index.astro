@@ -52,6 +52,8 @@ const structuredData = siteGraph({
   orgSameAs: [],
   portraitUrl: new URL(nickProfile.src, 'https://theautomationfoundry.com').toString(),
 });
+// The first testimonial sits beside the booking box; any others go under “Work I’ve done”.
+const bookQuote = testimonials.map(curlAll)[0];
 ---
 
 <BaseLayout
@@ -124,7 +126,7 @@ const structuredData = siteGraph({
             <span class="way-n" aria-hidden="true">{offer.section3.options.length + 1}</span>
             <h3>{offer.section3.modelHeading}</h3>
             {offer.section3.modelAside && (
-              <p class="way-aside"><svg viewBox="0 0 248 58" aria-hidden="true" class="mark"><path pathLength="1" d="M3 9.5C52 3.6 128 2.4 226 7.2 246 8.4 247 22 226 25 196 29 172 30 158 47"/></svg><span>{offer.section3.modelAside}</span></p>
+              <p class="way-aside"><svg viewBox="0 0 248 58" aria-hidden="true" class="mark"><path pathLength="1" d="M126 5C113 15 104 29 100 46"/></svg><span>{offer.section3.modelAside}</span></p>
             )}
           </div>
           <div>
@@ -194,13 +196,13 @@ const structuredData = siteGraph({
     {showMarks && <p class="works-more"><span data-operator-mark class="text-link" title="Preview only: this page doesn’t exist yet">Read more about the Automation Foundry process</span></p>}
   </section>
 
-  <!-- ─── 5. Work I’ve done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
+  <!-- ─── 5. Work I’ve done (operator-owned; off the page until a vignette or a second testimonial exists) ─── -->
   {hasProof && (
     <section class="proof">
       <h2>{offer.proof.heading}</h2>
       <div class="proof-body">
         {vignettes.map(curlAll).map((v) => <div class="vignette">{paragraphs(v).map((p) => <p>{p}</p>)}</div>)}
-        {testimonials.map(curlAll).map((t) => (
+        {testimonials.slice(1).map(curlAll).map((t) => (
           <figure>
             <blockquote><p>{t.quote}</p></blockquote>
             <figcaption>{t.name}{t.role && `, ${t.role}`}</figcaption>
@@ -215,7 +217,7 @@ const structuredData = siteGraph({
   <section class="fit">
    <div data-draw class="plan plan-fit">
     <div class="cell fit-yes">
-      <h2>It’s for you if:</h2>
+      <h2>Working with The Automation Foundry is for you if:</h2>
       <ul>
         {[
           "You run an established business that’s too small for a full-time Head of AI but too stretched to keep improvising.",
@@ -244,9 +246,15 @@ const structuredData = siteGraph({
       <div data-draw class="plan plan-book">
         <div class="cell book-head">
           <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
+          {bookQuote ? (
+            <figure class="book-quote"><blockquote><p>“{bookQuote.quote}”</p></blockquote><figcaption>{bookQuote.name}{bookQuote.role && `, ${bookQuote.role}`}</figcaption></figure>
+          ) : showMarks && (
+            <p class="book-quote book-slot" data-operator-mark>A client’s words go here. This space stays off the live site until there’s a real quote.</p>
+          )}
         </div>
         <div class="cell book-price"><p><b>$250</b> for the first hour</p></div>
         <div class="cell book-credit"><p>Credited toward your next move if we go further.</p></div>
+        <div class="cell book-back"><p><b>Money-back guarantee.</b> If the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.</p></div>
         <div class="cell book-act">
           {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a> : <span class="btn-accent">Book a first hour</span>}
         </div>
