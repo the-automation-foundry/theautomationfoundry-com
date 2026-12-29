@@ -376,8 +376,8 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
   .say-hi { order: 3; }
 }
 .home .say-hi h3 { text-wrap: balance; }
-.say-hi { background: #e4ead9; }
-html.dark .say-hi { background: #26393f; border-color: rgb(122 152 165 / .3); }
+.say-hi { background: var(--color-bg) url('/terrain/paper.webp') 0 0 / 256px; background-blend-mode: multiply; box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / .5); }
+html.dark .say-hi { background-image: none; box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / .05); border-color: rgb(122 152 165 / .3); }
 .home > .questions { padding-top: clamp(1rem, 2vw, 1.75rem); padding-bottom: clamp(1.5rem, 3.5vw, 3rem); }
 .faq { grid-column: 6/13; grid-row: 1/3; }
 .faq details { border-top: 1px solid var(--hair); }
