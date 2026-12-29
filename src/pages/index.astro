@@ -6,7 +6,7 @@ import SubscribeForm from '../components/SubscribeForm.astro';
 import Ozarks from '../components/home/Ozarks.astro';
 import Sheet from '../components/home/Sheet.astro';
 import Mark from '../components/home/Mark.astro';
-import hero from '../data/hero-options.json';
+import hero from '../data/hero.json';
 import '../styles/home.css';
 import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
@@ -22,8 +22,6 @@ const curl = (t: string) => t.replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '�
 const curlAll = <T,>(v: T): T =>
   (typeof v === 'string' ? curl(v) : Array.isArray(v) ? v.map(curlAll) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curlAll(x)])) : v) as T;
 const offer = curlAll(rawOffer);
-
-const live = hero.options.find((o) => o.id === hero.live)!;
 
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 const hasPosts = posts.length > 0;
@@ -48,32 +46,26 @@ const structuredData = siteGraph({
     <div class="hero-pin">
       <Ozarks />
       <div class="hero-copy">
-        <h1 data-hero-h1>{live.h1}</h1>
-        <p class="hero-lead" data-hero-lead>{live.lead}</p>
+        <h1>{hero.h1}</h1>
+        <p class="hero-lead">{hero.lead}</p>
         <div class="actions">
           {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
           {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a fit call · $250, one hour</span>}
           <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
         </div>
       </div>
-  {showMarks && (
-    <aside data-operator-mark class="picker" aria-label="Preview only: headline options">
-      <span>Preview only · headline</span>
-      {hero.options.map((o) => <button type="button" data-pick={o.id} data-h1={o.h1} data-lead={o.lead} aria-pressed={o.id === hero.live ? 'true' : 'false'}>{o.name}</button>)}
-    </aside>
-  )}
     </div>
   </section>
 
   <!-- ─── 2. The Project and why now ─── -->
   <section class="now rule">
-    <h2>It can feel like everyone else is further ahead.</h2>
+    <h2>It works because your people make it work.</h2>
     <div class="now-body">
       <p>
-        You’ve bought the subscriptions. Some of your team use ChatGPT or Claude every day, and some never open it. It drafts the reports and summarizes the meetings.
+        The renewal goes out on time because one person remembers it. The same order gets typed into three places. There’s a spreadsheet only one of you really understands. You’ve built something good this way, and every year you grow, it asks a little more of everyone.
       </p>
       <p>
-        A few of your people may have become real power users, with their own prompts and tricks. That’s worth something, but it lives in their heads and their chat history. It doesn’t add up to systems that move the whole business forward. The work that runs the business still goes through the same tools and the same hand-offs, with someone re-typing things at the end of the day.
+        AI has helped in places. A few of your people may have become real power users, with their own prompts and tricks. But what they’ve learned lives in their heads and their chat history, and the work that runs the business still goes through the same tools and the same hand-offs.
       </p>
     </div>
     <p class="now-question">
@@ -267,17 +259,6 @@ const structuredData = siteGraph({
 <script>
   import { mountScenes } from '../scripts/scene';
   mountScenes();
-  // Preview only: try each headline in place. The buttons are not in a production build.
-  const picks = document.querySelectorAll<HTMLButtonElement>('[data-pick]');
-  const pick = (b: HTMLButtonElement) => {
-    document.querySelector('[data-hero-h1]')!.textContent = b.dataset.h1!;
-    document.querySelector('[data-hero-lead]')!.textContent = b.dataset.lead!;
-    picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  };
-  picks.forEach((b) => {
-    b.addEventListener('click', () => { pick(b); scrollTo({ top: 0, behavior: 'smooth' }); });
-    if (location.hash === `#hero-${b.dataset.pick}`) pick(b);
-  });
   // Pen marks draw once, when seen. Without this script they are simply already drawn.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {

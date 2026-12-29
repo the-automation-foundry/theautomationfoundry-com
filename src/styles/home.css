@@ -55,9 +55,6 @@ html.dark .cell { background-image: none; }
 .s6 { transform: translateY(calc(var(--p) * 58%)) scale(calc(1 + var(--p) * 0.1)); } .s6 img { --rise: 26%; --lean: 0.6deg; animation-delay: 0.92s; }
 html.dark :is(.sheet, .gap, .bridge, .works-paint, .bay) { filter: brightness(0.74) saturate(0.9); }
 
-.picker { position: absolute; z-index: 9; bottom: 1.1rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.35rem; align-items: center; max-width: calc(100vw - 1.5rem); overflow-x: auto; padding: 0.4rem 0.5rem 0.4rem 0.9rem; border: 1px dashed var(--color-text); background: var(--color-surface); font-size: 0.78rem; white-space: nowrap; }
-.picker button { padding: 0.35rem 0.7rem; cursor: pointer; color: var(--color-text); }
-.picker button[aria-pressed='true'] { background: var(--color-copper); color: #1b2a31; }
 
 /* 2. Why now */
 .now { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem 2rem; }
