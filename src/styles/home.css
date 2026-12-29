@@ -347,7 +347,7 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 }
 .believe-box { grid-column: 1 / -1; }
 .home .believe-box .believe { margin: 0 0 1.1rem; font-size: 1.5rem; line-height: 1.25; }
-.believe-box .takes-list { display: grid; gap: .4rem clamp(1.5rem, 3vw, 2.75rem); }
+.believe-box .takes-list { display: grid; gap: .9rem clamp(1.5rem, 3vw, 2.75rem); }
 @media (min-width: 900px) {
   .believe-box .takes-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -91,16 +91,28 @@
     "beliefsHeading": "A few things I believe about AI",
     "beliefs": [
       {
-        "lead": "New AI makes things worse by default.",
-        "body": "More output, more tools, more things to check, and nobody who owns the whole. Going faster doesn't fix that."
+        "lead": "We get to choose.",
+        "body": "AI amplifies whatever you bring to it. It can make our lives flatter or deeper, so I use it to stretch my thinking and make room for the things that make us feel alive."
       },
       {
-        "lead": "Expect to throw a lot of it away.",
-        "body": "Much of what gets built along the way is scaffolding, and that's fine. AI has made scaffolding cheap. It hasn't made judgment about where to put it any cheaper."
+        "lead": "The hard part is knowing what you want.",
+        "body": "The tools can already do most of what a business needs. The hunches, the care and the judgment about what matters still come from your people, and that’s a feature."
       },
       {
-        "lead": "If it doesn't compound, it doesn't pay.",
-        "body": "Find the one place where a small, well-built move takes work off people's plates and keeps paying off. Then build the next move on top of it."
+        "lead": "AI adds to the mess until someone owns it.",
+        "body": "Left alone, it means more output, more tools and more to check. With one person minding the whole, things get simpler."
+      },
+      {
+        "lead": "Throw away the output. Keep the thinking.",
+        "body": "It’s like a lake dropping and new caves showing up: ideas that cost too much to build are suddenly worth exploring. Toss most of what you make along the way, and keep what it taught you."
+      },
+      {
+        "lead": "If it doesn’t compound, it doesn’t pay.",
+        "body": "Find one place where a small, well-built move takes work off people’s plates and keeps paying off. Then build the next move on top of it."
+      },
+      {
+        "lead": "Take it seriously, and take your time.",
+        "body": "The changes are real, and I started this business because of them. You can still meet them at a human pace, and decide what the saved time is for before it fills up again."
       }
     ]
   }
