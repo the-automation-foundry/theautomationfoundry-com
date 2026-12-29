@@ -5,7 +5,6 @@ import ContactForm from '../components/ContactForm.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
 import Ozarks from '../components/home/Ozarks.astro';
 import Sheet from '../components/home/Sheet.astro';
-import Crossing from '../components/home/Crossing.astro';
 import Mark from '../components/home/Mark.astro';
 import hero from '../data/hero-options.json';
 import '../styles/home.css';
@@ -91,7 +90,6 @@ const structuredData = siteGraph({
       {offer.section3.options.length > 0 && <div class="cell options-head"><h3>{offer.section3.optionsHeading}</h3></div>}
       {offer.section3.options.map((option, i) => (
         <div class={`cell option option-${i}`}>
-          {i < 4 && <Crossing n={i} />}
           <h4>{option.title}</h4>
           <p>{option.body}</p>
         </div>
