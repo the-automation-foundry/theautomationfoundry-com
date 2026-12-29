@@ -10,13 +10,19 @@ import figures from '../data/figures.json';
 import '../styles/home.css';
 import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
-import { offer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
+import { offer as rawOffer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
 import nickProfile from '../nick-profile.jpg';
 
 // Offer page. The copy follows the v1 positioning brief, which is kept in a private repo.
 // Sections 3, 4 and 8, the proof slots and the booking link are the operator's: they live in
 // src/content/offer.json and are edited in Keystatic (Offer page). An empty slot is left off
 // the page; `npm run check:ship` lists what is still open.
+// Straight quotes typed in the CMS become typographic ones on the page.
+const curl = (t: string) => t.replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '’');
+const curlAll = <T,>(v: T): T =>
+  (typeof v === 'string' ? curl(v) : Array.isArray(v) ? v.map(curlAll) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curlAll(x)])) : v) as T;
+const offer = curlAll(rawOffer);
+
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 const hasPosts = posts.length > 0;
 
@@ -38,9 +44,9 @@ const structuredData = siteGraph({
   <!-- ─── 1. Header ─── -->
   <section class="hero">
     <div class="hero-copy">
-      <h1>Turn the AI you're already paying for into something that runs part of your business.</h1>
+      <h1>Turn the AI you’re already paying for into something that runs part of your business.</h1>
       <p class="hero-lead">
-        I'm Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what's worth fixing first, build it with you, and leave you able to run it yourself.
+        I’m Nick Parsons, a fractional technology lead who helps owner-led businesses that have outgrown the tools they were built on. I work out what’s worth fixing first, build it with you, and leave you able to run it yourself.
       </p>
       <div class="actions">
         {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a fit call · $250, one hour</a>}
@@ -57,21 +63,21 @@ const structuredData = siteGraph({
     <h2>It can feel like everyone else is further ahead.</h2>
     <div class="now-body">
       <p>
-        You've bought the subscriptions. Some of your team use ChatGPT or Claude every day, and some never open it. It drafts the reports and summarizes the meetings.
+        You’ve bought the subscriptions. Some of your team use ChatGPT or Claude every day, and some never open it. It drafts the reports and summarizes the meetings.
       </p>
       <p>
-        A few of your people may have become real power users, with their own prompts and tricks. That's worth something, but it lives in their heads and their chat history. It doesn't add up to systems that move the whole business forward. The work that runs the business still goes through the same tools and the same hand-offs, with someone re-typing things at the end of the day.
+        A few of your people may have become real power users, with their own prompts and tricks. That’s worth something, but it lives in their heads and their chat history. It doesn’t add up to systems that move the whole business forward. The work that runs the business still goes through the same tools and the same hand-offs, with someone re-typing things at the end of the day.
       </p>
     </div>
     <p class="now-question">
-      And the new year brings the same question back to the planning list: <span class="circled">what are we actually doing with AI?<Mark kind="circle" /></span>
+      And the new year brings the same question back to the planning list:<br /> <span class="circled">what are we actually doing with AI?<Mark kind="circle" /></span>
     </p>
   </section>
 
   <!-- ─── 3. How I see it (operator-owned: src/content/offer.json) ─── -->
   <section class="view">
-    <svg class="strands" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true" data-draw>
-      {figures.strands.map((d, i) => <path d={d} vector-effect="non-scaling-stroke" class={i % 5 === 2 ? 'index' : i % 7 === 3 ? 'warm' : undefined} />)}
+    <svg class="band" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-draw>
+      {figures.band.map(([level, d]) => <path d={d as string} class={Number(level) % 4 === 2 ? 'index' : undefined} />)}
     </svg>
     <div class="view-copy">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 3: your point of view and the options. It starts as draft 2.</p>}
@@ -93,7 +99,7 @@ const structuredData = siteGraph({
     )}
   </section>
 
-  <!-- ─── 4. How we'd work together (operator-owned: src/content/offer.json) ─── -->
+  <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ─── -->
   <section class="ladder">
     <div class="ladder-in">
       {showMarks && <p data-operator-mark class="operator-mark">Yours to write · Section 4: the ladder. It starts as draft 2.</p>}
@@ -111,13 +117,13 @@ const structuredData = siteGraph({
     </div>
   </section>
 
-  <!-- ─── 5. Work I've done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
+  <!-- ─── 5. Work I’ve done (operator-owned; off the page until a vignette or testimonial exists) ─── -->
   {hasProof && (
     <section class="proof">
       <h2>{offer.proof.heading}</h2>
       <div class="proof-body">
-        {vignettes.map((v) => <div class="vignette">{paragraphs(v).map((p) => <p>{p}</p>)}</div>)}
-        {testimonials.map((t) => (
+        {vignettes.map(curlAll).map((v) => <div class="vignette">{paragraphs(v).map((p) => <p>{p}</p>)}</div>)}
+        {testimonials.map(curlAll).map((t) => (
           <figure>
             <blockquote><p>{t.quote}</p></blockquote>
             <figcaption>{t.name}{t.role && `, ${t.role}`}</figcaption>
@@ -129,25 +135,25 @@ const structuredData = siteGraph({
   )}
   {showMarks && !hasProof && (
     <section class="proof-empty">
-      <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I've done" is off the page until it has one vignette or testimonial.</p>
+      <p data-operator-mark class="operator-mark">Yours to write, optional for v1 · Section 5: "Work I’ve done" is off the page until it has one vignette or testimonial.</p>
     </section>
   )}
 
   <!-- ─── 6. Who this is for ─── -->
   <section class="fit">
     <div class="fit-yes">
-      <h2>It's for you if</h2>
+      <h2>It’s for you if</h2>
       <ul>
         {[
-          "You run an established business that's too small for a full-time technical lead and too dependent on its systems to keep improvising.",
-          "Your team is already using AI, but it hasn't changed how the business actually runs.",
-          "You'd do this with real care yourself if you had the time.",
-          "You'd rather own what gets built than rent it.",
+          "You run an established business that’s too small for a full-time technical lead and too dependent on its systems to keep improvising.",
+          "Your team is already using AI, but it hasn’t changed how the business actually runs.",
+          "You’d do this with real care yourself if you had the time.",
+          "You’d rather own what gets built than rent it.",
         ].map((t) => <li><Mark kind="tick" />{t}</li>)}
       </ul>
     </div>
     <div class="fit-no">
-      <h2>It's probably not for you if</h2>
+      <h2>It’s probably not for you if</h2>
       <ul>
         {[
           "You need a company-wide ERP or a cross-department systems program.",
@@ -194,24 +200,24 @@ const structuredData = siteGraph({
     </section>
   )}
 
-  <!-- ─── 7. Questions (below the call to action, per Nick's review) ─── -->
+  <!-- ─── 7. Questions (below the call to action, per Nick’s review) ─── -->
   <section class="questions">
     <h2>Questions</h2>
     <dl>
         <div>
           <dt>Why is the fit call paid?</dt>
-          <dd>Because it's real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn't worth it to you, tell me and I'll refund it, no questions asked.</dd>
+          <dd>Because it’s real work, and the hour is yours. A free call tends to turn into a sales pitch, or into advice given without the context to make it good. If you go ahead with Next Move, the $250 comes off it. And if the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.</dd>
         </div>
         <div>
-          <dt>What if it isn't a fit?</dt>
-          <dd>I'll tell you, and point you to someone or something better if I know of one.</dd>
+          <dt>What if it isn’t a fit?</dt>
+          <dd>I’ll tell you, and point you to someone or something better if I know of one.</dd>
         </div>
         <div>
           <dt>What happens to our data?</dt>
-          <dd>Your data stays in systems you own. I'm careful about access and permissions, and I treat it as part of the job to make sure I'm never the weak point in your security.</dd>
+          <dd>Your data stays in systems you own. I’m careful about access and permissions, and I treat it as part of the job to make sure I’m never the weak point in your security.</dd>
         </div>
         <div>
-          <dt>What won't you do?</dt>
+          <dt>What won’t you do?</dt>
           <dd>Sell you a transformation plan. Build something only I can run. Recommend a custom build when an off-the-shelf tool would do.</dd>
         </div>
     </dl>
@@ -221,9 +227,9 @@ const structuredData = siteGraph({
     <div id="contact" class="reach-contact">
       <h2>Not ready for a call? Just say hi.</h2>
       <p>
-        If you have a question, or you'd just like to meet, send me a note. I read every message and reply myself.
+        If you have a question, or you’d just like to meet, send me a note. I read every message and reply myself.
       </p>
-      <ContactForm context="home" messagePlaceholder="What's on your mind?" bare />
+      <ContactForm context="home" messagePlaceholder="What’s on your mind?" bare />
     </div>
     <div id="newsletter" class="reach-news">
       <SubscribeForm context="home" />

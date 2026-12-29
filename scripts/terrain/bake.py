@@ -5,13 +5,13 @@
     python3 scripts/terrain/bake.py --lat 37.57 --lon -90.73 --label "Taum Sauk"
 
 Writes:
-    public/terrain/block.bin   heights + distance-to-river grid for the hero block
+    public/terrain/block.bin      heights + distance-to-river grid for the hero block
     src/data/terrain.json         grid size, height range, marker position, label
-    src/data/figures.json         SVG paths: the elevation profile and the line figure
+    src/data/figures.json         SVG paths: the elevation profile and the contour band
     public/terrain/paper.webp     tiling paper grain
 
 Sources: AWS Terrain Tiles (USGS 3DEP in the US, public domain) and OpenStreetMap
-waterways (ODbL, credited in the footer). Needs numpy, scipy and Pillow.
+waterways (ODbL, credited above the footer). Needs numpy, scipy, contourpy and Pillow.
 """
 import argparse, gzip, io, json, math, os, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -97,31 +97,34 @@ def main():
     p = gaussian_filter(best[1], 1.2); p = (p - p.min()) / (p.max() - p.min())
     prof = [[round(i / 199, 4), round(float(v), 4)] for i, v in enumerate(p)]
 
-    # Line figure: strands that start tangled and settle into parallel contours.
-    rng = np.random.default_rng(1826); strands = []; N = 13
-    for i in range(N):
-        t = np.linspace(0, 1, 260); calm = np.clip((t - .12) / .5, 0, 1); calm = calm * calm * (3 - 2 * calm)
-        k = (1 - calm) ** 1.3; ph = rng.uniform(0, 6.28, 6); f = rng.uniform(5, 13, 3)
-        x = 1200 * t + k * (95 * np.sin(f[0] * 3 * t + ph[0]) + 60 * np.sin(f[1] * 3.4 * t + ph[1]))
-        lane = 24 + i * 16 + 13 * np.sin(5.2 * t + .4) * calm + 5 * np.sin(11 * t + i * .13)
-        y = lane * calm + (120 + 78 * np.sin(f[2] * 3 * t + ph[2]) + 34 * np.sin(f[0] * 4 * t + ph[3])) * (1 - calm)
-        strands.append('M' + 'L'.join(f'{u:.1f} {v:.1f}' for u, v in zip(x, y)))
-    json.dump({'profile': prof, 'profileBearing': best[2], 'strands': strands}, open(f'{ROOT}/src/data/figures.json', 'w'))
+    # Contour band: a wide strip of the same land, smoothed, as open flowing lines.
+    from contourpy import contour_generator
+    rng = np.random.default_rng(1826); band = []
+    bh = int(W * .2); top = int(np.clip(my - bh * .5, 0, H - bh))
+    strip = gaussian_filter(land, 5)[top:top + bh:2, ::2]
+    levels = np.linspace(strip.min(), strip.max(), 13)[1:-1]; cg = contour_generator(z=strip)
+    for k, lv in enumerate(levels):
+        for l in cg.lines(lv):
+            if np.hypot(*np.diff(l, axis=0).T).sum() < 45: continue
+            l = l[np.r_[0:len(l):3, len(l) - 1]] * [1200 / (strip.shape[1] - 1), 240 / (strip.shape[0] - 1)]
+            mid = (l[1:] + l[:-1]) / 2
+            band.append([k, f'M{l[0][0]:.0f} {l[0][1]:.0f}' + ''.join(f'Q{c[0]:.0f} {c[1]:.0f} {m[0]:.0f} {m[1]:.0f}' for c, m in zip(l[1:-1], mid[1:]))])
+    json.dump({'profile': prof, 'profileBearing': best[2], 'band': band}, open(f'{ROOT}/src/data/figures.json', 'w'))
 
     # Paper grain: soft mottling, a few short fibers, tiles without a seam.
     s = 256; g = gaussian_filter(rng.normal(size=(s, s)), .7, mode='wrap') * 1.1
     g += gaussian_filter(rng.normal(size=(s, s)), 2.2, mode='wrap') * 2.2
     fib = Image.new('L', (s * 3, s * 3), 0); d = ImageDraw.Draw(fib)
     for _ in range(40):
-        fx, fy = rng.uniform(s, 2 * s, 2); an = rng.uniform(0, 6.28); L = rng.uniform(6, 20); pts = [(fx, fy)]
+        fx, fy = rng.uniform(s, 2 * s, 2); an = rng.uniform(0, 6.28); L = rng.uniform(8, 26); pts = [(fx, fy)]
         for _ in range(8): an += rng.normal(0, .25); fx += L / 8 * math.cos(an); fy += L / 8 * math.sin(an); pts.append((fx, fy))
         for dx in (-s, 0, s):
             for dy in (-s, 0, s): d.line([(u + dx, v + dy) for u, v in pts], fill=int(rng.uniform(50, 130)))
     g -= np.asarray(fib)[s:2 * s, s:2 * s] / 60
     g = np.clip(g / 6, -1, 1)
-    # Opaque and nearly flat, so it compresses well; multiplied over the page color in CSS.
-    grey = np.clip(252.5 + g * 9, 0, 255).astype(np.uint8)
-    Image.fromarray(np.stack([grey, grey, (grey * .995).astype(np.uint8)], -1)).save(f'{ROOT}/public/terrain/paper.webp', quality=88, method=6)
+    # A few gray levels, lossless: lossy WebP smears grain this faint into blocks.
+    grey = np.clip(255 - 3 * np.round(np.clip(1.4 - g * 3.2, 0, 4)), 0, 255).astype(np.uint8)
+    Image.fromarray(grey).convert('RGB').save(f'{ROOT}/public/terrain/paper.webp', lossless=True, quality=100, method=6)
     print(f'grid {gw}x{gh}, {lo:.0f}-{hi:.0f} m, block {len(blob) / 1024:.0f} KB, rivers {len(els)}, bearing {best[2]}')
 
 if __name__ == '__main__':

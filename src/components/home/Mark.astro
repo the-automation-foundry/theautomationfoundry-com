@@ -3,7 +3,7 @@
 interface Props { kind: 'circle' | 'underline' | 'tick' | 'cross' | 'arrow'; class?: string }
 const { kind, class: cls = '' } = Astro.props;
 const marks = {
-  circle: { box: '0 0 300 90', d: 'M62 13C22 20 4 34 6 50c3 24 62 34 146 33 88-1 142-16 142-41 0-24-60-37-140-36C98 7 46 16 24 30' },
+  circle: { box: '0 0 300 60', d: 'M41 9C17 13 3 21 4 32c2 17 58 24 141 24 90 0 151-8 152-27C298 10 231 3 150 4 92 4 45 8 20 19c-4 2-7 4-9 7' },
   underline: { box: '0 0 300 20', d: 'M4 12c60-7 130-9 196-7 32 1 64 3 94 6-50-1-108 0-150 5' },
   tick: { box: '0 0 24 24', d: 'M4 13c2 2 4 4 5 7C12 13 16 8 21 3' },
   cross: { box: '0 0 24 24', d: 'M4 13c5-2 11-2 16-1' },
