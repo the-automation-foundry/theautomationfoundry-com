@@ -54,6 +54,9 @@ const structuredData = siteGraph({
 });
 // The first testimonial sits beside the booking box; any others go under “Work I’ve done”.
 const bookQuote = testimonials.map(curlAll)[0];
+// A step’s line opens with its price, set in the sans; the rest is handwritten.
+const price = (meta: string) => meta.match(/^\$[\d,]+/)?.[0];
+const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
 ---
 
 <BaseLayout
@@ -186,7 +189,7 @@ const bookQuote = testimonials.map(curlAll)[0];
             <li class={`o${i + 1}`}>
               <span class="num" aria-hidden="true">{i + 1}</span>
               <h3>{step.title}</h3>
-              <p class="meta">{step.meta}</p>
+              <p class="meta">{price(step.meta) && <b>{price(step.meta)}</b>}{extra(step.meta)}</p>
               <p>{step.body}</p>
             </li>
           ))}
