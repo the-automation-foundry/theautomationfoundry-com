@@ -27,7 +27,7 @@ const offer = curlAll(rawOffer);
 const questions = [
   {
     q: "What should I expect from the first hour?",
-    a: "An hour of straight talk about what’s going on, why now, what options and decisions are in front of you, and whether I’m the right person to help you navigate those. It’s paid because undivided attention is hard to come by, and people deserve it when they’re talking through something that matters. For that hour, you have all of mine (imho, a free call tends to turn into a sales pitch, or into advice given without the context to make it good). If you go ahead with Next move, the $250 comes off it.",
+    a: "We’ll talk through what’s going on, why now, and what your options are. By the end you should have a clearer sense of what to do next, and we’ll both know whether I’m the right person to help with it.\n\nI charge for the hour because you deserve my full attention. In my experience, free calls tend to turn into sales pitches, or into advice from someone who doesn’t know enough about your business yet. If you go ahead with your next move, the $250 comes off it.",
   },
   {
     q: "What if it isn’t a fit?",
@@ -255,12 +255,12 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
             <p class="book-quote book-slot" data-operator-mark>A client’s words go here. This space stays off the live site until there’s a real quote.</p>
           )}
         </div>
-        <div class="cell book-price"><p><b>$250</b> for the first hour</p></div>
-        <div class="cell book-credit"><p>Credited toward your next move if we go further.</p></div>
-        <div class="cell book-back"><p><b>Money-back guarantee.</b> If the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.</p></div>
-        <div class="cell book-act">
+        <div class="cell book-price">
+          <p><b>$250</b> for the first hour</p>
           {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a> : <span class="btn-accent">Book a first hour</span>}
         </div>
+        <div class="cell book-credit"><p>Credited toward your next move if we go further.</p></div>
+        <div class="cell book-back"><p><b>Money-back guarantee.</b> If the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.</p></div>
       </div>
     </section>
   )}
