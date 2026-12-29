@@ -120,19 +120,55 @@ const structuredData = siteGraph({
           <p>{option.body}</p>
         </div>
       ))}
-      <div class="cell new-model"><h3>{offer.section3.modelHeading}</h3></div>
-      <div class="cell model-any">
-        <h4>{offer.section3.anyHeading}</h4>
+    </div>
+  </section>
+
+  <!-- The new model, on a survey map of the Current River near Eminence, Missouri (scripts/scene/topo.py) -->
+  <section class="model">
+    <div class="model-in">
+      <h2>{offer.section3.modelHeading}</h2>
+      <div class="model-card model-any">
+        <h3>{offer.section3.anyHeading}</h3>
         <ul>{offer.section3.any.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
       </div>
-      <div class="cell model-me">
+      <div class="model-card model-me">
         <div class="model-who">
           <Image src={nickFace} alt="" width={144} height={144} loading="lazy" />
-          <h4>{offer.section3.meHeading}</h4>
+          <h3>{offer.section3.meHeading}</h3>
         </div>
         <ul>{offer.section3.me.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
       </div>
     </div>
+  </section>
+
+  <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
+  <section class="about">
+   <div data-draw class="plan plan-about">
+    <figure class="cell portrait">
+      <Image
+        src={nickProfile}
+        alt="Nick Parsons, founder of The Automation Foundry"
+        width={720}
+        widths={[320, 480, 720]}
+        sizes="(min-width: 900px) 340px, 60vw"
+        formats={['avif', 'webp']}
+        quality={82}
+      />
+    </figure>
+    <div class="cell about-copy">
+      <h2>{offer.section8.heading}</h2>
+      <p>{offer.section8.opening}</p>
+      {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
+      {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
+      {offer.section8.beliefs.length > 0 && (
+        <h3 class="believe">{offer.section8.beliefsHeading}</h3>
+        <ul class="takes-list" role="list">
+          {offer.section8.beliefs.map((b) => <li><Arrow /><p><b>{b.lead}</b> {b.body}</p></li>)}
+        </ul>
+      )}
+      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
+    </div>
+   </div>
   </section>
 
   <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ───
@@ -197,36 +233,6 @@ const structuredData = siteGraph({
           "Your procurement team needs credentials and case studies from your industry on file before we can talk.",
         ].map((t) => <li><Mark kind="cross" />{t}</li>)}
       </ul>
-    </div>
-   </div>
-  </section>
-
-  <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
-  <section class="about">
-   <div data-draw class="plan plan-about">
-    <figure class="cell portrait">
-      <Image
-        src={nickProfile}
-        alt="Nick Parsons, founder of The Automation Foundry"
-        width={720}
-        widths={[320, 480, 720]}
-        sizes="(min-width: 900px) 340px, 60vw"
-        formats={['avif', 'webp']}
-        quality={82}
-      />
-    </figure>
-    <div class="cell about-copy">
-      <h2>{offer.section8.heading}</h2>
-      <p>{offer.section8.opening}</p>
-      {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
-      {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
-      {offer.section8.beliefs.length > 0 && (
-        <h3 class="believe">{offer.section8.beliefsHeading}</h3>
-        <ul class="takes-list" role="list">
-          {offer.section8.beliefs.map((b) => <li><Arrow /><p><b>{b.lead}</b> {b.body}</p></li>)}
-        </ul>
-      )}
-      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
     </div>
    </div>
   </section>

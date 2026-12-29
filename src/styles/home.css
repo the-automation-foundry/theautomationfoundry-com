@@ -184,32 +184,39 @@ html.dark .moon { display: block; position: absolute; left: 71%; top: -3%; width
   .home .plan-view > .option h4 { font-size: 1.22rem; }
   .home .plan-view > .option-0 { padding-left: clamp(1.5rem,2.6vw,2.5rem); }
 }
-.home .plan-view > .new-model { grid-column: 1/-1; grid-row: auto; }
-.home .new-model h3 { font-size: clamp(1.55rem,2.45vw,2.15rem); line-height: 1.2; letter-spacing: -.01em; color: var(--color-text); text-wrap: balance; }
-.home .plan-view > .new-model { background: #e4ead9; }
-html.dark .home .plan-view > .new-model { background: #26393f; }
-.home .plan-view > .model-any, .home .plan-view > .model-me { grid-column: 1/-1; grid-row: auto; }
-.home .plan-view > .model-any { background: #e4ead9; }
-.home .plan-view > .model-me { background: #fbfaf6; }
-html.dark .home .plan-view > .model-any { background: #26393f; }
-html.dark .home .plan-view > .model-me { background: #1f3038; }
-.home .plan-view > .new-model { padding-block: 1.6rem; }
-@media (min-width: 900px) {
-  .home .plan-view > .model-any, .home .plan-view > .model-me { grid-column: span 6; }
-}
 .home .plan-view h4 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--color-text); }
-.home .model-any h4, .home .model-me h4 { font-size: 1.5rem; line-height: 1.25; margin: 0; }
-.model-who, .model-any h4 { min-height: 72px; display: flex; align-items: center; gap: 1rem; }
-.model-who img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
-.home .plan-view ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 1rem; }
-.home .plan-view li { color: var(--color-body); line-height: 1.55; }
-.home .plan-view li b { display: block; font-weight: 600; color: var(--color-text); }
 .options-head { display: flex; align-items: flex-end; }
 .options-head h3 { color: var(--color-moss); }
 .option h4 { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.25; color: var(--color-text); margin: 0 0 0.5rem; }
 .home .option p { font-size: 1rem; line-height: 1.6; }
 @media (max-width: 899px) {
   .options-head { padding-block: 1.1rem; }
+}
+
+/* The new model: two sheets of paper on a survey map */
+.home > .model { max-width: none; padding: clamp(3rem, 6vw, 5.5rem) var(--gut); background: #efeadf url('/scene/topo-2400.avif') 50% 0 / cover; border-block: 1px solid var(--hair); }
+html.dark .home > .model { background-color: #17252b; background-image: url('/scene/topo-night-2400.avif'); }
+.home > .view { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.model-in { max-width: calc(86rem - 2 * var(--gut)); margin-inline: auto; display: grid; gap: 1.65rem; }
+.home .model h2 { width: fit-content; max-width: 100%; padding: .7rem 1.5rem .8rem; font-size: clamp(1.7rem, 2.9vw, 2.6rem); line-height: 1.2; text-wrap: balance; }
+.model h2, .model-card { position: relative; background: rgb(251 250 246 / .93); border: 1px solid var(--hair); }
+.model h2::after, .model-card::after { content: ''; position: absolute; inset: 6px; border: 1px solid var(--hair); opacity: .45; pointer-events: none; }
+html.dark :is(.model h2, .model-card) { background: rgb(27 42 49 / .92); }
+.model-card { padding: clamp(1.6rem, 2.7vw, 2.5rem); }
+.home .model-card h3 { font-size: 1.5rem; line-height: 1.25; margin: 0; }
+.model-who, .model-any h3 { min-height: 72px; display: flex; align-items: center; gap: 1rem; }
+.model-who img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.home .model ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.home .model li { color: var(--color-body); line-height: 1.55; }
+.home .model li b { display: block; font-weight: 600; color: var(--color-text); }
+@media (min-width: 900px) {
+  .model-in { grid-template-columns: 1fr 1fr; }
+  .home .model h2 { grid-column: 1 / -1; margin-bottom: clamp(1rem, 3vw, 2.75rem); }
+}
+@media (max-width: 899px) {
+  .home > .model { background-image: url('/scene/topo-1300.avif'); background-size: auto 46rem; background-repeat: repeat-y; }
+  html.dark .home > .model { background-image: url('/scene/topo-night-1300.avif'); }
+  .model-who, .model-any h3 { min-height: 0; }
 }
 
 /* 4. How we’d work together: the bridge goes up behind the steps */
@@ -338,7 +345,7 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 .takes-list li { display: grid; grid-template-columns: 1.9rem minmax(0,1fr); gap: 0 .85rem; padding: .5rem 0; }
 .home .takes-list p { margin: 0; line-height: 1.6; }
 .takes-list b { font-weight: 600; color: var(--color-text); }
-.home > .about { padding-top: 0; }
+.home > .about { padding-top: clamp(3.5rem, 7vw, 6rem); padding-bottom: clamp(1.5rem, 3vw, 3rem); }
 .portrait { grid-column: 1 / 5; margin: 0; }
 .home .portrait.cell { padding: clamp(0.8rem, 1.2vw, 1.1rem); }
 .portrait img { width: 100%; height: auto; display: block; }
@@ -352,7 +359,7 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 }
 
 /* 9. Book, set as the title block of the drawing */
-.home > .book { padding-top: 0; }
+.home > .book { padding-top: 0; padding-bottom: clamp(2rem, 4vw, 3.5rem); }
 .plan-book { grid-template-columns: 7fr 3fr 4fr; }
 .book-head { grid-row: 1 / 3; display: flex; align-items: center; }
 .home .book-head h2 { font-size: clamp(2.3rem, 4.9vw, 4.2rem); }
@@ -378,7 +385,7 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 .home .say-hi h3 { text-wrap: balance; }
 .say-hi { background: #e4ead9; }
 html.dark .say-hi { background: #26393f; border-color: rgb(122 152 165 / .3); }
-.home > .questions { padding-top: clamp(1.25rem,2.5vw,2.25rem); }
+.home > .questions { padding-top: clamp(1rem, 2vw, 1.75rem); padding-bottom: clamp(1.5rem, 3.5vw, 3rem); }
 .faq { grid-column: 6/13; grid-row: 1/3; }
 .faq details { border-top: 1px solid var(--hair); }
 .faq details:first-child { border-top: 0; }

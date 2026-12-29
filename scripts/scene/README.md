@@ -8,6 +8,9 @@ Motion lives in `src/scripts/scene.ts` and `src/styles/home.css`. The bridge's p
 `src/data/bridge.json`. In the hero, planes 2 to 5 move as one piece, because each was drawn to cover the next:
 sliding them apart shows hills through hills. Only the far ridges and the nearest trees drift.
 
+The map behind "A new model" is not a drawing from a prompt. `topo.py` draws it from real elevation data for the Current
+River near Eminence, Missouri.
+
 ## The style: tinted engraving
 
 A 19th-century survey plate, hand-tinted. Everything on the page follows it except the footer, which is a soft
