@@ -103,7 +103,7 @@ def span():
         # the side of the pier that faces the river falls into shade
         P={}
         for n,m in dict(pier=pier,rib=rib,deck=deck,key=key,rail=rail).items():
-            a=full.copy(); a[...,3]*=m; P[n]=place(a) if t else quiet(place(a),.5 if n=='pier' else .85)   # paler stone, to sit in the pencil landscape
+            a=full.copy(); a[...,3]*=m; P[n]=place(a) if t else quiet(place(a))
         P['pier']=cut(P['pier'],nd.gaussian_filter((~front).astype(float),.6))
         whole=Image.new('RGBA',(W,H)); [whole.alpha_composite(P[n]) for n in ('pier','rib','deck','key','rail')]
         # contact shade: soft wide fall to the right plus a tight dark seam where stone meets rock
