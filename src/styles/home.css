@@ -173,50 +173,39 @@ html.dark .moon { display: block; position: absolute; left: 71%; top: -3%; width
   .circled { text-decoration: underline; text-decoration-color: var(--color-copper); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 }
 
-/* 3. The options, and a new model */
+/* 3. The options: one sheet of paper on a survey map, five ways to go */
+.home > .ways { position: relative; isolation: isolate; max-width: none; padding-block: clamp(4rem, 7vw, 6.5rem); }
+.home > .ways::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/scene/current-river.svg') 50% 50% / cover; --fade: linear-gradient(90deg, #000, rgb(0 0 0 / .25) 24%, rgb(0 0 0 / .25) 76%, #000), linear-gradient(transparent, #000 11%, #000 89%, transparent); -webkit-mask: var(--fade); -webkit-mask-composite: source-in; mask: var(--fade); mask-composite: intersect; }
+html.dark .home > .ways::before { background-image: url('/scene/current-river-night.svg'); }
+.ways-sheet { position: relative; max-width: 73rem; margin-inline: auto; background: #fbfaf6; padding: clamp(1.9rem, 3.6vw, 3.4rem) clamp(1.35rem, 3.4vw, 3.1rem); }
+html.dark .ways-sheet { background: var(--color-surface); }
+.ways-sheet::after { content: ''; position: absolute; inset: 12px; pointer-events: none; --v: linear-gradient(var(--color-copper), var(--color-copper)); background: var(--v) 0 0 / 26px 1.5px, var(--v) 0 0 / 1.5px 26px, var(--v) 100% 0 / 26px 1.5px, var(--v) 100% 0 / 1.5px 26px, var(--v) 0 100% / 26px 1.5px, var(--v) 0 100% / 1.5px 26px, var(--v) 100% 100% / 26px 1.5px, var(--v) 100% 100% / 1.5px 26px; background-repeat: no-repeat; }
+.home .ways ol, .home .ways ul { list-style: none; margin: 0; padding: 0; }
+.home .ways ol { display: grid; margin-top: clamp(1.6rem, 2.6vw, 2.4rem); --rule: 1px solid color-mix(in srgb, var(--hair) 65%, transparent); }
+.way { border-top: var(--rule); padding: 1.5rem 0; }
+.way-n { display: block; font-family: var(--font-heading); font-size: 2.9rem; line-height: 1; letter-spacing: -.04em; color: var(--color-primary); font-variant-numeric: lining-nums; }
+.home .way h3 { font-size: 1.22rem; line-height: 1.25; margin: .8rem 0 .5rem; text-wrap: balance; }
+.home .way p, .home .way li { font-size: .97rem; line-height: 1.6; }
+.home .way li b { display: block; font-weight: 600; color: var(--color-text); }
+.way-pick { display: grid; gap: 1.75rem; padding: 2rem 0 .5rem; }
+.home .way-pick h3 { width: fit-content; margin-bottom: 0; }
+.home .way .way-aside { position: relative; width: 15.5rem; margin: .1rem 0 0; padding: 3.1rem 0 0 .4rem; font-family: var(--font-hand); font-style: italic; font-size: 1.4rem; line-height: 1.15; color: var(--color-accent); }
+.way-aside span { display: inline-block; transform: rotate(-5deg); }
+.way-aside svg { position: absolute; left: 0; top: 0; width: 15.5rem; height: 3.6rem; overflow: visible; }
+.home .way h4 { display: flex; align-items: center; gap: .8rem; min-height: 68px; margin: 0 0 1rem; padding-bottom: .8rem; border-bottom: 1.5px solid var(--color-primary); font-family: var(--font-body); font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--color-primary); }
+.way h4 img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.home .way ul { display: grid; gap: .8rem; }
 @media (min-width: 900px) {
-  .home .plan-view > .options-head { grid-column: 1/-1; grid-row: auto; }
-  .home .plan-view > .options-head { padding-block: 1.3rem; }
-  .home .plan-view > .option { grid-column: span 6; grid-row: auto; }
-}
-@media (min-width: 1140px) {
-  .home .plan-view > .option { grid-column: span 3; padding-inline: clamp(1.3rem,1.9vw,1.8rem); }
-  .home .plan-view > .option h4 { font-size: 1.22rem; }
-  .home .plan-view > .option-0 { padding-left: clamp(1.5rem,2.6vw,2.5rem); }
-}
-.home .plan-view h4 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--color-text); }
-.options-head { display: flex; align-items: flex-end; }
-.options-head h3 { color: var(--color-moss); }
-.option h4 { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.25; color: var(--color-text); margin: 0 0 0.5rem; }
-.home .option p { font-size: 1rem; line-height: 1.6; }
-@media (max-width: 899px) {
-  .options-head { padding-block: 1.1rem; }
-}
-
-/* The new model: two sheets of paper on a survey map */
-.home > .model { max-width: none; padding: clamp(3rem, 6vw, 5.5rem) var(--gut); background: #efeadf url('/scene/topo-2400.avif') 50% 0 / cover; border-block: 1px solid var(--hair); }
-html.dark .home > .model { background-color: #17252b; background-image: url('/scene/topo-night-2400.avif'); }
-.home > .view { padding-bottom: clamp(3rem, 6vw, 5rem); }
-.model-in { max-width: calc(86rem - 2 * var(--gut)); margin-inline: auto; display: grid; gap: 1.65rem; }
-.home .model h2 { width: fit-content; max-width: 100%; padding: .7rem 1.5rem .8rem; font-size: clamp(1.7rem, 2.9vw, 2.6rem); line-height: 1.2; text-wrap: balance; }
-.model h2, .model-card { position: relative; background: rgb(251 250 246 / .93); border: 1px solid var(--hair); }
-.model h2::after, .model-card::after { content: ''; position: absolute; inset: 6px; border: 1px solid var(--hair); opacity: .45; pointer-events: none; }
-html.dark :is(.model h2, .model-card) { background: rgb(27 42 49 / .92); }
-.model-card { padding: clamp(1.6rem, 2.7vw, 2.5rem); }
-.home .model-card h3 { font-size: 1.5rem; line-height: 1.25; margin: 0; }
-.model-who, .model-any h3 { min-height: 72px; display: flex; align-items: center; gap: 1rem; }
-.model-who img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
-.home .model ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 1rem; }
-.home .model li { color: var(--color-body); line-height: 1.55; }
-.home .model li b { display: block; font-weight: 600; color: var(--color-text); }
-@media (min-width: 900px) {
-  .model-in { grid-template-columns: 1fr 1fr; }
-  .home .model h2 { grid-column: 1 / -1; margin-bottom: clamp(1rem, 3vw, 2.75rem); }
+  .home .ways ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .way { padding: 1.5rem 1.4rem 2.1rem; }
+  .way:first-child { padding-left: 0; }
+  .way:nth-child(4) { padding-right: 0; }
+  .way + .way { border-left: var(--rule); }
+  .way.way-pick { grid-column: 1 / -1; grid-template-columns: 3fr 4fr 4fr; gap: clamp(1.5rem, 3vw, 2.75rem); padding: 2rem 0 0; border-left: 0; }
 }
 @media (max-width: 899px) {
-  .home > .model { background-image: url('/scene/topo-1300.avif'); background-size: auto 46rem; background-repeat: repeat-y; }
-  html.dark .home > .model { background-image: url('/scene/topo-night-1300.avif'); }
-  .model-who, .model-any h3 { min-height: 0; }
+  .home > .ways::before { background-size: auto 60rem; background-repeat: repeat-y; }
+  .ways-sheet::after { inset: 8px; }
 }
 
 /* 4. How we’d work together: the bridge goes up behind the steps */

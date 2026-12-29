@@ -20,8 +20,9 @@
         "body": "They'll ship something. You may not know who built it, whether it was worth the markup, or whether you can run it once they've gone."
       }
     ],
-    "modelHeading": "A new model: bring in a fractional technology lead",
-    "anyHeading": "Any good fractional lead",
+    "modelHeading": "Choose a fractional partner.",
+    "modelAside": "my biased preference :-)",
+    "anyHeading": "Any good fractional partner",
     "any": [
       {
         "lead": "Senior, without the full-time hire.",
@@ -40,7 +41,7 @@
         "body": "They won't be there every day."
       }
     ],
-    "meHeading": "If that lead is me",
+    "meHeading": "If you choose me",
     "me": [
       {
         "lead": "Respect for what you've built.",

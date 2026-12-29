@@ -110,34 +110,33 @@ const structuredData = siteGraph({
     </div>
   </section>
 
-  <!-- ─── 3. The options, and a new model (operator-owned: src/content/offer.json) ─── -->
-  <section class="view">
-    <div data-draw class="plan plan-view">
-      <div class="cell options-head"><h3>{offer.section3.optionsHeading}</h3></div>
-      {offer.section3.options.map((option, i) => (
-        <div class={`cell option option-${i}`}>
-          <h4>{option.title}</h4>
-          <p>{option.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- The new model, on a survey map of the Current River near Eminence, Missouri (scripts/scene/topo.py) -->
-  <section class="model">
-    <div class="model-in">
-      <h2>{offer.section3.modelHeading}</h2>
-      <div class="model-card model-any">
-        <h3>{offer.section3.anyHeading}</h3>
-        <ul>{offer.section3.any.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
-      </div>
-      <div class="model-card model-me">
-        <div class="model-who">
-          <Image src={nickFace} alt="" width={144} height={144} loading="lazy" />
-          <h3>{offer.section3.meHeading}</h3>
-        </div>
-        <ul>{offer.section3.me.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
-      </div>
+  <!-- ─── 3. Five options (operator-owned: src/content/offer.json), on a survey map of the
+       Current River near Eminence, Missouri (scripts/scene/topo.py) ─── -->
+  <section class="ways">
+    <div class="ways-sheet">
+      <h2>{offer.section3.optionsHeading}</h2>
+      <ol role="list">
+        {offer.section3.options.map((option, i) => (
+          <li class="way"><span class="way-n" aria-hidden="true">{i + 1}</span><h3>{option.title}</h3><p>{option.body}</p></li>
+        ))}
+        <li class="way way-pick">
+          <div>
+            <span class="way-n" aria-hidden="true">{offer.section3.options.length + 1}</span>
+            <h3>{offer.section3.modelHeading}</h3>
+            {offer.section3.modelAside && (
+              <p class="way-aside"><svg viewBox="0 0 248 58" aria-hidden="true" class="mark"><path pathLength="1" d="M3 9.5C52 3.6 128 2.4 226 7.2 246 8.4 247 22 226 25 196 29 172 30 158 47"/></svg><span>{offer.section3.modelAside}</span></p>
+            )}
+          </div>
+          <div>
+            <h4>{offer.section3.anyHeading}</h4>
+            <ul role="list">{offer.section3.any.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+          </div>
+          <div>
+            <h4><Image src={nickFace} alt="" width={144} height={144} loading="lazy" />{offer.section3.meHeading}</h4>
+            <ul role="list">{offer.section3.me.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 

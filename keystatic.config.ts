@@ -37,13 +37,14 @@ export default config({
               }),
               { label: 'Options', itemLabel: (props) => props.fields.title.value },
             ),
-            modelHeading: fields.text({ label: 'New model heading' }),
-            anyHeading: fields.text({ label: 'Any fractional lead: heading' }),
-            any: points('Any fractional lead'),
+            modelHeading: fields.text({ label: 'Option 5 heading' }),
+            modelAside: fields.text({ label: 'Option 5 handwritten note' }),
+            anyHeading: fields.text({ label: 'Any fractional partner: heading' }),
+            any: points('Any fractional partner'),
             meHeading: fields.text({ label: 'If it is me: heading' }),
             me: points('If it is me'),
           },
-          { label: 'Section 3: The options and the new model' },
+          { label: 'Section 3: The five options' },
         ),
         section4: fields.object(
           {
