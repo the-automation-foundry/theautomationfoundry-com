@@ -86,13 +86,16 @@ def span():
     def noise(n,s,amp): v=nd.gaussian_filter1d(rng.normal(size=n+200),s)[100:-100]; return v/v.std()*amp
     # where rock stands in front of the masonry: a ragged line up the outer edge, and across the foot
     ro=446+noise(H,7,2.6)+noise(H,1.3,.8); rr=1494+noise(H,7,2.6)+noise(H,1.3,.8)
-    fl=886+noise(W,9,5)+noise(W,1.5,1)
+    # the foot follows the gravel bank, a few pixels above the waterline of art/gap.webp
+    fl=np.interp(np.arange(W),[380,473,577,667,1260,1357,1493],[898,885,868,858,875,882,897])+noise(W,9,1.6)+noise(W,1.5,.8)
     Y,X=np.mgrid[0:H,0:W]
     front=(Y>fl[None,:])
     DAYGAP=A(Image.open(f'{OUT}/gap-1920.avif').convert('RGBA'))
-    # shrubs already painted on the ledges stay in front of the masonry
-    _g=DAYGAP[...,:3]; _d=_g[...,1]-_g[...,2]; _e=_g[...,0]-_g[...,1]; _v=(((_d>40)&(_e<36))|((_d>12)&(_e<6))).astype(float); _v=nd.gaussian_filter(_v,2.4)>.4; _v[:842]=0; _v[930:]=0; _v[:,490:1446]=0
-    _l,_n=nd.label(_v); _s=nd.sum(_v,_l,range(1,_n+1)); _v=nd.binary_fill_holes(np.isin(_l,[k+1 for k in range(_n) if _s[k]>500])); front|=_v
+    # shrubs already painted on the bank stay in front of the masonry's outer corners, along a leafy slope
+    _g=DAYGAP[...,:3]; _d=_g[...,1]-_g[...,2]; _v=nd.gaussian_filter((_d>8).astype(float),2.2)>.42
+    _x=np.arange(W); _s=np.interp(_x,[430,452,474,488],[846,858,878,900])*(_x<960)+np.interp(_x,[1446,1460,1482,1506],[906,884,862,848])*(_x>=960)
+    _s+=6*np.abs(np.sin(_x/5.5+1.2*np.sin(_x/13)))-3+noise(W,1.6,1.2)
+    front|=_v&(Y>_s[None,:])&((X<488)|(X>1446))
     def line(im,rgb=(47,96,121)):
         a=A(im);g=a[...,:3]@[.299,.587,.114]; soft=A(Image.fromarray(g.astype('uint8')).filter(ImageFilter.GaussianBlur(9)))
         l=np.clip((soft-g-4)/30,0,1)*a[...,3]; l[l<30]=0; o=np.zeros(a.shape,'uint8'); o[...,:3]=rgb; o[...,3]=l; return Image.fromarray(o)
