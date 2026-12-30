@@ -23,8 +23,9 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# local Netlify folder
+# local host folders
 .netlify
+.vercel
 
 # local working folders
 .assets

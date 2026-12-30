@@ -1,6 +1,6 @@
 ---
 interface Props {
-  /** Identifies where the message came from (e.g. a post slug). Always rendered so Netlify registers the field. */
+  /** Identifies where the message came from (e.g. a post slug). Always rendered, so every note says where it was sent from. */
   context?: string;
   /** Placeholder for the message field — tune to where the form appears. */
   messagePlaceholder?: string;
@@ -13,14 +13,17 @@ const {
   messagePlaceholder = "A few sentences about what you're working on…",
   bare = false,
 } = Astro.props;
+
+// On Vercel the form posts to api/contact.ts. On Netlify it uses Netlify Forms, until the site moves.
+const host = process.env.VERCEL
+  ? { action: '/api/contact' }
+  : { action: '/contact/success', 'data-netlify': 'true', 'netlify-honeypot': 'bot-field' };
 ---
 
 <form
   name="contact"
   method="POST"
-  data-netlify="true"
-  netlify-honeypot="bot-field"
-  action="/contact/success"
+  {...host}
   class:list={[
     'w-full space-y-6',
     !bare && 'p-8 md:p-10 rounded-xl border bg-surface border-subtle shadow-sm',
@@ -29,7 +32,7 @@ const {
   <input type="hidden" name="form-name" value="contact" />
   <input type="hidden" name="context" value={context} />
   <p class="hidden">
-    <label>Don't fill this out: <input name="bot-field" /></label>
+    <label>Don't fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
   </p>
 
   <div>

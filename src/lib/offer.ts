@@ -35,11 +35,15 @@ export const bookingUrl: string | null = filled(offer.bookingUrl) ? offer.bookin
 
 export const vignettes = (offer.proof?.vignettes ?? []).filter(filled);
 
+// A preview deploy, on Vercel or (until the site moves) on Netlify.
+const isPreview =
+  process.env.VERCEL_ENV === 'preview' || ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '');
+
 // A quote still waiting on its author's permission can be tried on a deploy preview
-// without entering this public repo: PREVIEW_TESTIMONIAL holds {quote, name, role} as
-// JSON in Netlify, for the deploy-preview context. A production build never reads it.
+// without entering this repo: PREVIEW_TESTIMONIAL holds {quote, name, role} as JSON in
+// the host's settings, for previews only. A production build never reads it.
 const previewTestimonial =
-  process.env.CONTEXT === 'deploy-preview' && filled(process.env.PREVIEW_TESTIMONIAL)
+  isPreview && filled(process.env.PREVIEW_TESTIMONIAL)
     ? [JSON.parse(process.env.PREVIEW_TESTIMONIAL)]
     : [];
 
@@ -48,7 +52,7 @@ export const testimonials: OfferContent['proof']['testimonials'] =
 export const cases = (offer.proof?.cases ?? []).filter((c) => filled(c?.title) && filled(c?.before));
 export const hasProof = vignettes.length > 0 || testimonials.length > 1;   // the first one sits by the booking box
 
-// Operator marks show in local dev and on Netlify deploy previews, never in a
+// Operator marks show in local dev and on preview deploys, never in a
 // production build. The ship gate fails if one reaches the built site.
 export const showMarks: boolean =
-  import.meta.env.DEV || ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '');
+  import.meta.env.DEV || isPreview;
