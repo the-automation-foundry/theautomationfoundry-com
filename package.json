@@ -10,7 +10,8 @@
     "astro": "astro",
     "check:ship": "astro build && node scripts/check-ship.mjs",
     "check:site": "astro build && node scripts/check-ship.mjs --site-only",
-    "test:gate": "node --test scripts/check-ship.test.mjs"
+    "test:gate": "node --test scripts/check-ship.test.mjs",
+    "test:contact": "node --experimental-strip-types --test scripts/contact.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdoc": "^0.15.10",
