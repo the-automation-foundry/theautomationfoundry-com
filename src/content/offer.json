@@ -5,7 +5,7 @@
     "options": [
       {
         "title": "Keep going as you are.",
-        "body": "There's no invoice and it's already underway, but nobody owns it and the results stay uneven. You pay for it anyway, in the hours your people spend on workarounds and the ground you lose to businesses that have figured this out. A year from now, you could have more tools but no less chaos, and still be asking the same question."
+        "body": "There's no invoice, but nobody owns it and the results stay uneven. You pay for it in the hours your people spend on workarounds, and a year from now you could have more tools and no less chaos."
       },
       {
         "title": "Work it out yourself.",
@@ -13,14 +13,14 @@
       },
       {
         "title": "Hand it to someone on your team.",
-        "body": "Someone already on your team knows the business, but may not have the skills or an owner's mindset, and it lands on top of a day job that's already stretched, with no one senior to check the hard calls with. Hiring someone new brings the skills, but a senior technical hire is expensive."
+        "body": "They know the business, but may not have the skills or an owner's mindset, and it lands on top of a day job that's already stretched. Hiring someone senior is expensive."
       },
       {
         "title": "Hire an AI agency.",
         "body": "They'll ship something. You may not know who built it, whether it was worth the markup, or whether you can run it once they've gone."
       }
     ],
-    "modelHeading": "Choose a fractional partner.",
+    "modelHeading": "Select a fractional partner.",
     "modelAside": "my biased preference :-)",
     "anyHeading": "Any good fractional partner",
     "any": [
@@ -29,31 +29,31 @@
         "body": "Someone who thinks like an owner and gets to know the whole business."
       },
       {
-        "lead": "One move at a time.",
-        "body": "They start with the one that would make the biggest difference."
+        "lead": "Somebody you can really trust.",
+        "body": "A partner who tells you what they'd do in your place, and starts with the one move that would make the biggest difference."
       },
       {
-        "lead": "It sticks.",
-        "body": "Your people help shape it, and your team owns and runs it."
-      },
-      {
-        "lead": "The tradeoff.",
-        "body": "They won't be there every day."
+        "lead": "Embedded in the business.",
+        "body": "They work alongside your people, so what gets built fits how you work and your team can run it."
       }
     ],
     "meHeading": "If you choose me",
     "me": [
       {
         "lead": "Respect for what you've built.",
-        "body": "I'm fascinated by it, and by what it took to build it."
+        "body": "You know things about this business that I never will, so I ask before I change anything."
       },
       {
         "lead": "Care for who it touches.",
-        "body": "Your team, customers and family count on this business. I think through what could go wrong before it reaches them."
+        "body": "Your team, customers and family count on this business."
+      },
+      {
+        "lead": "I think through what could go wrong.",
+        "body": "I look for the ways a change could break, and plan for them, before it reaches anyone."
       },
       {
         "lead": "Fanatical documentation.",
-        "body": "On the days I'm not there, your team already has what they need."
+        "body": "Everything I build is written down, so you never have to depend on me. I want us to keep working together because we're reaching new heights, not because you're roped in."
       }
     ]
   },
@@ -62,37 +62,63 @@
     "steps": [
       {
         "title": "First hour",
-        "meta": "$250",
-        "body": "Straight talk about what's going on, why now, and whether I'm the right person for it. The $250 comes off the next step."
+        "meta": "$250 · sixty minutes",
+        "body": "Tell me what's going on and why now. I'll tell you what I'd do, and whether I'm the right person to help. If we go on, the $250 comes off the next step."
       },
       {
         "title": "Next move",
-        "meta": "$3,000 · two weeks · four sessions",
-        "body": "We look at the whole business, find where a change would matter most, and put the smallest working system in place. Every system that works started as a simpler one, and yours starts here. You keep the findings and a short guide."
+        "meta": "$3,000 · two weeks, four sessions",
+        "body": "We look at the whole business and pick the one place a change would help most. I put the smallest working system in place there, and you keep what we found and a short guide."
       },
       {
         "title": "Your call",
-        "meta": "Three paths",
-        "body": "Carry it forward yourself, have me build it at a fixed price, or keep me on for the next moves. Doing it yourself is a good outcome, and if you don't need me, I'll say so."
+        "meta": "From $0 · at your pace",
+        "body": "Take it from here yourself, have me build the next piece at a fixed price, or keep me on for the moves after that. If you don't need me, I'll say so."
       }
     ]
   },
   "proof": {
     "heading": "Work I've done",
     "vignettes": [],
-    "testimonials": []
+    "testimonials": [],
+    "cases": [
+      {
+        "title": "The subscriptions nobody could trust",
+        "kind": "A small consumer brand",
+        "before": "They sold subscriptions through a system that had completely broken, and the data inside it was broken too.",
+        "work": "I worked alongside the person who knew their shipping best. We moved everything into a new system that ties together payments, the online store and the warehouse, and I built tools for running it.",
+        "after": "They ended up with accurate records and a system their own team could manage.",
+        "note": "I did this work at my previous agency."
+      },
+      {
+        "title": "One app for every volunteer",
+        "kind": "A small nonprofit",
+        "before": "Every volunteer meant an application, government paperwork, a payment plan and a place to stay, and each of those was its own job.",
+        "work": "I worked with the team long enough to know the process closely. Then I built one app that handles all four, with the team filling in the details.",
+        "after": "Four separate jobs became one process that the whole team could follow.",
+        "note": ""
+      },
+      {
+        "title": "Each site starts further along",
+        "kind": "A communications agency",
+        "before": "They needed employee benefits websites for one large employer after another, each with its own plans, people and brand.",
+        "work": "I built a shared framework underneath the sites, so each new one starts from what the earlier ones taught us.",
+        "after": "The hours to build one have come down each time, helped by some simpler sites along the way.",
+        "note": ""
+      }
+    ]
   },
   "section8": {
     "heading": "Hi, I'm Nick.",
-    "opening": "When I was a kid, my dad taught me to program a code-guessing game. A little later, my scoutmaster helped me build my first HTML website. I've loved working with computers ever since, but more than that I've loved living in the seams of things: form and function, intuition and logic, human and machine.",
+    "opening": "I live in the Ozarks, near Springfield, Missouri, with my wife, our five kids, and an Australian Shepherd named Gibbs. My dad taught me to program a code-guessing game when I was a kid, and my scoutmaster helped me build my first website. I've loved this kind of work ever since.",
     "turn": "",
-    "middle": "I do a lot of thinking, sometimes to a fault. It's a running family joke, to the point that my wife bought me a t-shirt that says, \"Hold on, let me overthink this.\"\n\nBut I've come to believe hurry is toxic, and that there's a place for thoughtfulness in an era of instant, questionable solutions and constant pressure to go faster and do more. That's the kind of craftsman of technology I try to be: modern tools, built with old-fashioned standards.",
+    "middle": "I came up through web development at an agency, and my favorite part was zooming out with a team to find the seams where things got stuck, between two systems that don't talk to each other, or two people who each have half the answer. Then AI changed what it cost to fix those things. Work that used to be out of reach for a smaller business suddenly wasn't, and I started The Automation Foundry because of it.\n\nI work with owner-led businesses that need a senior technical person, but don't need one full time. I'm after something that fits how you actually work, that I can hand over, and that keeps being useful after my part is done.",
     "closing": "",
     "beliefsHeading": "A few things I believe about AI",
     "beliefs": [
       {
-        "lead": "We get to choose.",
-        "body": "AI amplifies whatever we bring to it. It can make our lives flatter or deeper, so I try to use it to stretch my thinking and make room for the things that make us feel alive."
+        "lead": "We get to choose what AI is for.",
+        "body": "It amplifies whatever we bring to it, and it can make our lives flatter or deeper. I try to use it to stretch my thinking and make room for the things that make us feel alive."
       },
       {
         "lead": "The hard part is knowing what you want.",
@@ -103,7 +129,7 @@
         "body": "Left alone, it means more output, more tools and more to check. It can give back more than it costs, but like anything else you run, it needs an owner and regular upkeep."
       },
       {
-        "lead": "Value clarity and learning more than output.",
+        "lead": "What you learn is worth more than what you make.",
         "body": "Ideas that used to cost too much to build are now worth exploring. Toss most of what you make along the way, and keep what it taught you. That’s the part that builds up over time."
       },
       {
@@ -111,8 +137,8 @@
         "body": "Find one place where a small, well-built move takes work off people’s plates and keeps paying off. Then build the next move on top of it."
       },
       {
-        "lead": "Take it seriously, and take your time.",
-        "body": "The changes are real, and I started this business because of them. You can still meet them at a human pace, and decide what the saved time is for before it fills up again."
+        "lead": "AI is a big deal, and you still have time to do it well.",
+        "body": "The changes are real, and I started this business because of them. You can meet them at a human pace, and decide what the saved time is for before it fills up again."
       }
     ]
   }

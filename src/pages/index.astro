@@ -10,7 +10,8 @@ import hero from '../data/hero.json';
 import '../styles/home.css';
 import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
-import { offer as rawOffer, paragraphs, bookingUrl, vignettes, testimonials, hasProof, showMarks } from '../lib/offer';
+import { offer as rawOffer, paragraphs, bookingUrl, vignettes, testimonials, cases, hasProof, showMarks } from '../lib/offer';
+import nickCutout from '../nick-cutout.webp';
 import nickProfile from '../nick-profile.jpg';
 import nickFace from '../nick-face.webp';
 
@@ -43,6 +44,30 @@ const questions = [
   },
 ];
 
+const now = [
+  {
+    title: "The good",
+    open: "AI is already earning its keep.",
+    points: ["A few of your people have become real power users, with their own prompts and tricks.", "Drafts come faster, and research takes minutes."],
+    close: "Jobs that used to eat an afternoon now fit between meetings.",
+  },
+  {
+    title: "The bad",
+    open: "But what they’ve learned lives in their heads and their chat history.",
+    points: ["The renewal still goes out on time because one person remembers it.", "The same order still gets typed into three places.", "There’s still a spreadsheet only one of you really understands."],
+    close: "You’ve built something good this way, and every year you grow, it asks a little more of everyone.",
+  },
+  {
+    title: "The ugly",
+    open: "And the risk cuts both ways.",
+    points: ["Hold back too cautiously, and you fall behind the businesses that worked it out.", "Let it run without guardrails, and shoddy output costs you your customers’ trust.", "Or worse, you’re the subject of the next security breach."],
+    close: "Neither one is going to cut it.",
+  },
+];
+
+// Preview only: a made-up quote, about as long as the real one, to show how the space will look.
+const sampleQuote = { quote: "Nick asked better questions than anyone we’ve worked with, and wrote everything down. We use what he built every day, and nobody’s afraid to touch it.", name: "Dana Whitfield", role: "owner, Sample Company" };
+
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 const hasPosts = posts.length > 0;
 
@@ -54,9 +79,8 @@ const structuredData = siteGraph({
 });
 // The first testimonial sits beside the booking box; any others go under “Work I’ve done”.
 const bookQuote = testimonials.map(curlAll)[0];
-// A step’s line opens with its price, set in the sans; the rest is handwritten.
-const price = (meta: string) => meta.match(/^\$[\d,]+/)?.[0];
-const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
+// A step’s line is “price · time”: the price is set in the sans, the time is handwritten.
+const split = (meta: string) => meta.split(' · ');
 ---
 
 <BaseLayout
@@ -82,8 +106,8 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
           ))}
         </ul>
         <div class="actions">
-          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a first hour · $250</a>}
-          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a first hour · $250</span>}
+          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a>}
+          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a first hour</span>}
           <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
         </div>
       </div>
@@ -94,24 +118,17 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
   <section class="now">
     <div data-draw class="plan plan-now">
       <div class="cell now-head">
-        <h2 class="now-question">Six in 10 business owners say their people use public AI tools for work. Only 36% have a written policy for it.<a class="note-ref" href="#policy-note" aria-label="Source and note">*</a><br />
+        <h2 class="now-question">AI was supposed to give you some room back, and some days it does. But the list is as long as it ever was, and you’re still the one everybody waits on.<br />
           <span class="circled">Does this sound familiar?<Mark kind="circle" /></span></h2>
       </div>
-      <div class="cell now-col">
-        <h3>The good</h3>
-        <p>AI is already earning its keep. A few of your people have become real power users, with their own prompts and tricks. Drafts come faster, research takes minutes, and jobs that used to eat an afternoon now fit between meetings.</p>
-      </div>
-      <div class="cell now-col">
-        <h3>The bad</h3>
-        <p>But what they’ve learned lives in their heads and their chat history. The renewal still goes out on time because one person remembers it. The same order still gets typed into three places. There’s still a spreadsheet only one of you really understands. You’ve built something good this way, and every year you grow, it asks a little more of everyone.</p>
-      </div>
-      <div class="cell now-col">
-        <h3>The ugly</h3>
-        <p>And the risk cuts both ways. Hold back too cautiously and you fall behind the businesses that worked it out. Let it run without guardrails and you risk losing customer trust from shoddy output or worse, being the subject of the next security breach. Neither one is going to cut it.</p>
-      </div>
-      <div class="cell now-foot">
-        <p class="now-note" id="policy-note">* <a href="https://finance.yahoo.com/technology/ai/articles/nationwide-survey-businesses-using-ai-130000686.html" target="_blank" rel="noopener">Nationwide survey of small and mid-market business owners, July 2026</a>. And importantly, a policy is only a document… it can’t tell you whether the work got any better, what the spend is returning, or whether one person’s good idea ever reaches the rest of the team.</p>
-      </div>
+      {now.map((n) => (
+        <div class="cell now-col">
+          <h3>{n.title}</h3>
+          <p>{n.open}</p>
+          <ul>{n.points.map((t) => <li>{t}</li>)}</ul>
+          <p>{n.close}</p>
+        </div>
+      ))}
     </div>
   </section>
 
@@ -149,8 +166,9 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
   <section class="about">
    <div data-draw class="plan plan-about">
     <figure class="cell portrait">
+      <canvas data-motes aria-hidden="true"></canvas>
       <Image
-        src={nickProfile}
+        src={nickCutout}
         alt="Nick Parsons, founder of The Automation Foundry"
         width={720}
         widths={[320, 480, 720]}
@@ -189,7 +207,7 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
             <li class={`o${i + 1}`}>
               <span class="num" aria-hidden="true">{i + 1}</span>
               <h3>{step.title}</h3>
-              <p class="meta">{price(step.meta) && <b>{price(step.meta)}</b>}{extra(step.meta)}</p>
+              <p class="meta"><b>{split(step.meta)[0]}</b>{split(step.meta).slice(1).join(' · ')}</p>
               <p>{step.body}</p>
             </li>
           ))}
@@ -230,17 +248,41 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
       </ul>
     </div>
     <div class="cell fit-no">
-      <h2>We’re probably not a good fit if:</h2>
+      <h2>Probably not a fit if:</h2>
       <ul>
         {[
-          "You need a company-wide ERP, or a system rolled out to every department at once instead of step by step.",
-          "You want a full crew on the job, or need someone permanently on call and available at any time.",
-          "Your procurement team needs credentials and case studies from your industry on file before we can talk.",
+          "You need a company-wide ERP, or every department switched over at once.",
+          "You need a full crew, or someone on call at all hours.",
+          "Procurement needs industry credentials before we can talk.",
         ].map((t) => <li><Mark kind="cross" />{t}</li>)}
       </ul>
     </div>
    </div>
   </section>
+
+  <!-- ─── 5b. Case studies (operator-owned: src/content/offer.json). No client is named. ─── -->
+  {cases.length > 0 && (
+    <section id="work" class="shelf">
+      <div class="shelf-in">
+        <h2>Work I’ve done</h2>
+        <p class="shelf-lead">The names are left out, and the details are real. Open one to read it.</p>
+        <div class="books">
+          {cases.map(curlAll).map((c, i) => (
+            <details class={`book-case b${i % 3 + 1}`} name="work">
+              <summary><span class="cover"><span class="cover-kind">{c.kind}</span><span class="cover-title">{c.title}</span></span></summary>
+              <div class="leaf">
+                <h3>{c.title}</h3>
+                <h4>What was going on</h4><p>{c.before}</p>
+                <h4>What I did</h4><p>{c.work}</p>
+                <h4>What changed</h4><p>{c.after}</p>
+                {c.note && <p class="leaf-note">{c.note}</p>}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- ─── 9. Closing (off the live page until the booking link is set) ─── -->
   {(bookingUrl || showMarks) && (
@@ -251,7 +293,7 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
           {bookQuote ? (
             <figure class="book-quote"><blockquote><p>“{bookQuote.quote}”</p></blockquote><figcaption>{bookQuote.name}{bookQuote.role && `, ${bookQuote.role}`}</figcaption></figure>
           ) : showMarks && (
-            <p class="book-quote book-slot" data-operator-mark>A client’s words go here. This space stays off the live site until there’s a real quote.</p>
+            <figure class="book-quote" data-operator-mark><blockquote><p>“{sampleQuote.quote}”</p></blockquote><figcaption>{sampleQuote.name}, {sampleQuote.role} <em>(made up, preview only)</em></figcaption></figure>
           )}
         </div>
         <div class="cell book-price">
@@ -290,6 +332,8 @@ const extra = (meta: string) => meta.replace(/^\$[\d,]+( · )?/, '');
 
 <script>
   import { mountScenes, mountBuild } from '../scripts/scene';
+  import { mountMotes } from '../scripts/motes';
+  mountMotes();
   mountScenes();
   mountBuild();
   // Pen marks draw once, when seen. Without this script they are simply already drawn.

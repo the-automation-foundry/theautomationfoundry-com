@@ -26,7 +26,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Routes the starter template shipped with. None may come back.
 export const TEMPLATE_ROUTES = [
   'about/index.html',
-  'contact/index.html',
   'projects/index.html',
   'projects/workflow-automation-platform/index.html',
   'projects/data-pipeline-dashboard/index.html',
