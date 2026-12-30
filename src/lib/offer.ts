@@ -31,7 +31,17 @@ export const paragraphs = (s: string | null | undefined): string[] =>
 export const bookingUrl: string | null = filled(offer.bookingUrl) ? offer.bookingUrl.trim() : null;
 
 export const vignettes = (offer.proof?.vignettes ?? []).filter(filled);
-export const testimonials = (offer.proof?.testimonials ?? []).filter((t) => filled(t?.quote) && filled(t?.name));
+
+// A quote still waiting on its author's permission can be tried on a deploy preview
+// without entering this public repo: PREVIEW_TESTIMONIAL holds {quote, name, role} as
+// JSON in Netlify, for the deploy-preview context. A production build never reads it.
+const previewTestimonial =
+  process.env.CONTEXT === 'deploy-preview' && filled(process.env.PREVIEW_TESTIMONIAL)
+    ? [JSON.parse(process.env.PREVIEW_TESTIMONIAL)]
+    : [];
+
+export const testimonials: OfferContent['proof']['testimonials'] =
+  [...previewTestimonial, ...(offer.proof?.testimonials ?? [])].filter((t) => filled(t?.quote) && filled(t?.name));
 export const hasProof = vignettes.length > 0 || testimonials.length > 1;   // the first one sits by the booking box
 
 // Operator marks show in local dev and on Netlify deploy previews, never in a
