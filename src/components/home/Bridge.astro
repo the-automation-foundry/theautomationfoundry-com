@@ -1,0 +1,24 @@
+---
+// The bridge, built as you scroll: pencil lines, then piers, ribs, keystone, deck and railing.
+// Every piece is cut from one drawing (scripts/scene/cut.py), so together they are the finished bridge.
+// Geometry and timing live in src/data/bridge.json; `at` is where in the scroll (0 to 1) a piece arrives.
+import Sheet from './Sheet.astro';
+import bridge from '../../data/bridge.json';
+const sheet = { widths: [1920, 1200] as [number, number], sizes: '(max-width: 900px) 1200px, 100vw' };
+const cut = (s: { left: number; right: number; at: number }) => `--l:${s.left}%;--r:${s.right}%;--a:${s.at}`;
+---
+<div class="build-scene" aria-hidden="true">
+  <Sheet {...sheet} name="gap" class="gap" night />
+  <svg class="lines" viewBox="0 0 1920 1088" fill="none">
+    {bridge.lines.map((l) => <path pathLength="1" d={l.d} style={`--a:${l.at};--n:${l.for}`} />)}
+  </svg>
+  <Sheet {...sheet} name="span-plan" class="draft pl" />
+  <Sheet {...sheet} name="span-plan" class="draft pr" />
+  <Sheet {...sheet} name="span-shade" class="shade" night />
+  <Sheet {...sheet} name="span-pier" class="pier" night />
+  <Sheet {...sheet} name="span-rib" class="rib rl" night />
+  <Sheet {...sheet} name="span-rib" class="rib rr" night />
+  {bridge.deck.map((s) => <Sheet {...sheet} name="span-deck" class="deck" style={cut(s)} night />)}
+  <Sheet {...sheet} name="span-key" class="key" night />
+  {bridge.rail.map((s) => <Sheet {...sheet} name="span-rail" class="rail" style={cut(s)} night />)}
+</div>

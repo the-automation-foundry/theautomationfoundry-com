@@ -2,8 +2,74 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
+import Ozarks from '../components/home/Ozarks.astro';
+import Bridge from '../components/home/Bridge.astro';
+import Arrow from '../components/home/Arrow.astro';
+import Mark from '../components/home/Mark.astro';
+import hero from '../data/hero.json';
+import '../styles/home.css';
+import { getCollection } from 'astro:content';
 import { siteGraph } from '../lib/structuredData';
+import { offer as rawOffer, paragraphs, bookingUrl, vignettes, testimonials, cases, hasProof, showMarks } from '../lib/offer';
+import nickCutout from '../nick-cutout.webp';
 import nickProfile from '../nick-profile.jpg';
+import nickFace from '../nick-face.webp';
+
+// Offer page. The copy follows the v1 positioning brief, which is kept in a private repo.
+// Sections 3, 4 and 8, the proof slots and the booking link are the operator's: they live in
+// src/content/offer.json and are edited in Keystatic (Offer page). An empty slot is left off
+// the page; `npm run check:ship` lists what is still open.
+// Straight quotes typed in the CMS become typographic ones on the page.
+const curl = (t: string) => t.replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[“])'/g, '$1‘').replace(/'/g, '’');
+const curlAll = <T,>(v: T): T =>
+  (typeof v === 'string' ? curl(v) : Array.isArray(v) ? v.map(curlAll) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, curlAll(x)])) : v) as T;
+const offer = curlAll(rawOffer);
+
+const questions = [
+  {
+    q: "What should I expect from the first hour?",
+    a: "We’ll talk through what’s going on, why now, and what your options are. By the end you should have a clearer sense of what to do next, and we’ll both know whether I’m the right person to help with it.\n\nI charge for the hour because you deserve my full attention. In my experience, free calls tend to turn into sales pitches, or into advice from someone who doesn’t know enough about your business yet. If you go ahead with your next move, the $250 comes off it.",
+  },
+  {
+    q: "What if it isn’t a fit?",
+    a: "I’ll tell you, and point you to someone or something better if I know of one. And if the hour wasn’t worth it to you, tell me and I’ll refund it, no questions asked.",
+  },
+  {
+    q: "What systems and tools do you work with?",
+    a: "I start with what you already run, and I’ll recommend an off-the-shelf tool before a custom build. When we do build, my usual stack is Claude for AI, OpenRouter to connect apps to AI models, Laravel and SvelteKit for apps, Astro for simple sites, WordPress when your team needs to edit the content, and DigitalOcean for hosting.\n\nMy professional engineering background is in PHP and JavaScript, and I’m comfortable on other platforms too. Now that AI can help write the code, the platform matters less than the first principles: everything fits together, and it works for your company. Whatever I build lives in systems you own, with documentation your team can follow without me.",
+  },
+  {
+    q: "What happens to our data?",
+    a: "Your data stays in systems you own (that’s a core principle for me). I’ll help you work through informed decisions about what goes where and how to keep it all secure and protected. I personally observe rigorous security policies to make sure I’m never the weak point in your security.",
+  },
+];
+
+const now = [
+  {
+    title: "The good",
+    open: "AI is already earning its keep.",
+    points: ["A few of your people have become real power users, with their own prompts and tricks.", "Drafts come faster, and research takes minutes."],
+    close: "Jobs that used to eat an afternoon now fit between meetings.",
+  },
+  {
+    title: "The bad",
+    open: "But what they’ve learned lives in their heads and their chat history.",
+    points: ["The renewal still goes out on time because one person remembers it.", "The same order still gets typed into three places.", "There’s still a spreadsheet only one of you really understands."],
+    close: "You’ve built something good this way, and every year you grow, it asks a little more of everyone.",
+  },
+  {
+    title: "The ugly",
+    open: "And the risk cuts both ways.",
+    points: ["Hold back too cautiously, and you fall behind the businesses that worked it out.", "Let it run without guardrails, and shoddy output costs you your customers’ trust.", "Or worse, you’re the subject of the next security breach."],
+    close: "Neither one is going to cut it.",
+  },
+];
+
+// Preview only: a made-up quote, about as long as the real one, to show how the space will look.
+const sampleQuote = { quote: "Nick asked better questions than anyone we’ve worked with, and wrote everything down. We use what he built every day, and nobody’s afraid to touch it.", name: "Dana Whitfield", role: "owner, Sample Company" };
+
+const posts = await getCollection('writing', ({ data }) => !data.draft);
+const hasPosts = posts.length > 0;
 
 const structuredData = siteGraph({
   // Add your real profile URLs once you have them — empty arrays just skip emission.
@@ -11,222 +77,271 @@ const structuredData = siteGraph({
   orgSameAs: [],
   portraitUrl: new URL(nickProfile.src, 'https://theautomationfoundry.com').toString(),
 });
+// The first testimonial sits beside the booking box; any others go under “Work I’ve done”.
+const bookQuote = testimonials.map(curlAll)[0];
+// A step’s line is “price · time”: the price is set in the sans, the time is handwritten.
+const split = (meta: string) => meta.split(' · ');
 ---
 
 <BaseLayout
   title="The Automation Foundry"
-  description="A solo digital studio helping entrepreneurs and business leaders use AI to focus, strategize, and thrive."
+  description="Nick Parsons is a fractional technology lead for owner-led businesses. He finds what’s standing in the way, builds the way across with you, and leaves you with something you own and can run."
   structuredData={structuredData}
 >
-  <!-- ─── Hero ─── -->
-  <section class="relative overflow-hidden">
-    <div class="max-w-4xl mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24">
-      <p class="eyebrow mb-4">The Automation Foundry</p>
-      <h1 class="mb-6">
-        A solo digital studio helping entrepreneurs and business leaders use AI systems to go deep, get results, and thrive.
-      </h1>
-      <p class="lead max-w-2xl mb-8">
-        <!-- DRAFT — replace with the lead paragraph we settle on. -->
-        Thoughtful, principled craftsmanship of systems, tools, agents, and training. Built together at a human pace, with a long-term mindset.
-      </p>
-      <a href="#contact" class="btn-accent">
-        Start a conversation
-      </a>
+<div class="home">
+
+  <!-- ─── 1. Header ─── -->
+  <section class="hero" data-track="pin">
+    <div class="hero-pin">
+      <Ozarks />
+      <div class="hero-copy">
+        <h1>{hero.h1}</h1>
+        <ul class="beats" role="list">
+          {hero.beats.map((b, i) => (
+            <li style={`--i:${i}`}>
+              {i > 0 && <svg class="beat-rule" viewBox="0 0 700 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4.6C60 2.4 118 5.9 190 3.9S322 2.6 392 4.7 530 5.8 596 3.4 672 3.6 699 4.4" /></svg>}
+              <Arrow />
+              <p><b>{b.lead}</b> {b.body}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="actions">
+          {bookingUrl && <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a>}
+          {showMarks && !bookingUrl && <span data-operator-mark class="btn-accent" title="Preview only: the booking link is not set">Book a first hour</span>}
+          <a href="#newsletter" class="text-link">{bookingUrl || showMarks ? 'Or get the newsletter' : 'Get the newsletter'}</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ─── Pull quote ─── -->
-  <section class="border-y border-subtle" style="background-color: var(--color-primary-faint);">
-    <div class="max-w-3xl mx-auto px-6 py-14 md:py-16">
-      <blockquote
-        class="italic"
-        style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 300; line-height: 1.65; color: var(--color-anchor); border-left: 2px solid var(--color-accent); padding-left: 1.5rem;"
-      >
-        <p class="mb-3">
-          &ldquo;The world is bursting with wonder, and yet it's the rare productivity guru who seems to have considered the possibility that the ultimate point of all our frenetic doing might be to experience more of that wonder.&rdquo;
-        </p>
-        <footer class="not-italic text-xs tracking-wide" style="font-family: var(--font-body); color: var(--color-body-light); letter-spacing: 0.04em;">
-          — Oliver Burkeman, <cite class="italic">Four Thousand Weeks</cite>
-        </footer>
-      </blockquote>
+  <!-- ─── 2. The Project and why now ─── -->
+  <section class="now">
+    <div data-draw class="plan plan-now">
+      <div class="cell now-head">
+        <h2 class="now-question">AI was supposed to give you some room back, and some days it does. But the list is as long as it ever was, and you’re still the one everybody waits on.<br />
+          <span class="circled">Does this sound familiar?<Mark kind="circle" /></span></h2>
+      </div>
+      {now.map((n) => (
+        <div class="cell now-col">
+          <h3>{n.title}</h3>
+          <p>{n.open}</p>
+          <ul>{n.points.map((t) => <li>{t}</li>)}</ul>
+          <p>{n.close}</p>
+        </div>
+      ))}
     </div>
   </section>
 
-  <!-- ─── Hi, I'm Nick ─── -->
-  <section class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-    <p class="eyebrow mb-4">About</p>
-    <h2 class="mb-8">Hi, I'm Nick Parsons.</h2>
-
-    <figure class="float-right ml-5 mb-3 w-32 md:ml-12 md:mb-6 md:w-44">
-      <Image
-        src={nickProfile}
-        alt="Nick Parsons, founder of The Automation Foundry"
-        widths={[180, 260, 360]}
-        sizes="(min-width: 768px) 180px, 128px"
-        formats={['avif', 'webp']}
-        quality={82}
-        class="rounded-lg border w-full h-auto"
-        style="border-color: var(--color-border);"
-      />
-    </figure>
-
-    <p class="mb-4">
-      I like to think of myself as a craftsman of technology, bringing together the benefits of modern tech & AI with the sturdiness of old-fashioned values and standards of excellence.
-    </p>
-    <p class="mb-4">
-      I do a lot of thinking — sometimes to a fault, and to the extent that it's a running family joke that led my wife to jestingly buy me a t-shirt that says, "Hold on, let me overthink this."
-    </p>
-    <p class="mb-4">
-      But I believe that in this era of instant but questionable solutions and ratcheting pressure to go ever faster and do ever more, there's a place for deep thoughtfulness and intentionality... for slowing down to shift into a mode that's less reactive and more grounded in clarity on what really matters and where we're really going.
-    </p>
-    <p class="mb-4">
-      I've loved working with computers since I was a kid, but more than that I've always loved living in the seams of things —
-      the interplay between form and function, intuition and logic, human and machine. In this new era of AI that's both exciting and scary,
-      I'm passionate about doing my best to help people navigate it thoughtfully, and hopefully get more out of work & life as a result. 
-    </p>
-
-    <div class="clear-both"></div>
-  </section>
-
-  <!-- ─── What I believe ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Beliefs</p>
-      <h2 class="mb-10">A few things I believe</h2>
-
-      <ol class="space-y-8" style="counter-reset: belief;">
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">Change is constant.</h3>
-          <p>
-            It's part of being human. Usually uncomfortable, frequently very difficult, but also where most opportunity, growth, and meaning are found. Getting curious, going deep, and avoiding the temptation to go it alone can open up surprising fruitfulness.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">Hurry is toxic.</h3>
-          <p>
-            That's not to say there isn't a place for speed, or the burn of joyful exertion toward something that matters. But I'm increasingly convinced that hurry — and its offspring of shortcuts, distraction, and diffusion — is at odds with the best things of life.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">You're not behind.</h3>
-          <p>
-            A lot of forces converge to make us feel that way... some intentional (fear is an effective manipulation lever), some not (ingrained scripts and habits). They all push us to rush and to miss what's available right now. You're right where you need to be, and probably further along than you think.
-          </p>
-        </li>
-        <li class="pl-12 relative" style="counter-increment: belief;">
-          <h3 class="mb-2">We have a choice.</h3>
-          <p>
-            Technology — and AI specifically — is a multiplier. It can make us shallower and weaker, or it can help us become effective and alive. We can use it to bypass thinking or to refine and strengthen it. Agency is more important and more potent than ever, and it's a skill we can build and compound.
-          </p>
+  <!-- ─── 3. Five options (operator-owned: src/content/offer.json), on a survey map of the
+       Current River near Eminence, Missouri (scripts/scene/topo.py) ─── -->
+  <section class="ways">
+    <div class="ways-sheet">
+      <h2>{offer.section3.optionsHeading}</h2>
+      <ol role="list">
+        {offer.section3.options.map((option, i) => (
+          <li class="way"><span class="way-n" aria-hidden="true">{i + 1}</span><h3>{option.title}</h3><p>{option.body}</p></li>
+        ))}
+        <li class="way way-pick">
+          <div>
+            <span class="way-n" aria-hidden="true">{offer.section3.options.length + 1}</span>
+            <h3>{offer.section3.modelHeading}</h3>
+            {offer.section3.modelAside && (
+              <p class="way-aside"><svg viewBox="0 0 248 58" aria-hidden="true" class="mark"><path pathLength="1" d="M126 5C113 15 104 29 100 46"/></svg><span>{offer.section3.modelAside}</span></p>
+            )}
+          </div>
+          <div>
+            <h4>{offer.section3.anyHeading}</h4>
+            <ul role="list">{offer.section3.any.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+          </div>
+          <div>
+            <h4><Image src={nickFace} alt="" width={144} height={144} loading="lazy" />{offer.section3.meHeading}</h4>
+            <ul role="list">{offer.section3.me.map((p) => <li><b>{p.lead}</b> {p.body}</li>)}</ul>
+          </div>
         </li>
       </ol>
-
-      <!-- Counter rendering helper: pseudo-element with content can't be set inline; use a small style block -->
-      <style>
-        ol[style*="counter-reset: belief"] > li::before {
-          content: counter(belief, decimal-leading-zero);
-          position: absolute;
-          left: 0;
-          top: 0;
-          font-family: var(--font-heading);
-          font-size: 1.5rem;
-          font-weight: 300;
-          color: var(--color-neutral);
-          line-height: 1;
-        }
-      </style>
     </div>
   </section>
 
-  <!-- ─── What I can help with ─── -->
-  <section class="border-t border-subtle">
-    <div class="max-w-4xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Engagement</p>
-      <h2 class="mb-6">A few things I can help with</h2>
-      <p class="mb-12">
-        I think of tech consulting work as landing somewhere on a spectrum of done-for-you ↔ done-with-you, and the right mix is very individual. Whatever that ratio looks like, what I'm most excited about is helping you get mastery (not another ongoing cost or dependency, but confidence, autonomy and ability to get stuff done).
-      </p>
-
-      <div class="grid gap-5 md:grid-cols-3">
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">01</span>
-          <h3 class="tile-label">Architecture</h3>
-          <p class="tile-body">Building custom tools, systems, agents, and automations.</p>
-        </article>
-
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">02</span>
-          <h3 class="tile-label">Advisory</h3>
-          <p class="tile-body">Help evaluating AI tools, approaches, software options, and vendors so you can move forward with confidence.</p>
-        </article>
-
-        <article class="engagement-tile group relative overflow-hidden rounded-lg border bg-surface p-7 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-md" style="border-color: var(--color-border);">
-          <span class="tile-numeral" aria-hidden="true">03</span>
-          <h3 class="tile-label">Training</h3>
-          <p class="tile-body">Working with your team to build shared knowledge, rhythms, and success stories.</p>
-        </article>
+  <!-- ─── 8. About me (operator-owned: src/content/offer.json) ─── -->
+  <section class="about">
+   <div data-draw class="plan plan-about">
+    <figure class="cell portrait">
+      <canvas data-motes aria-hidden="true"></canvas>
+      <Image
+        src={nickCutout}
+        alt="Nick Parsons, founder of The Automation Foundry"
+        width={720}
+        widths={[320, 480, 720]}
+        sizes="(min-width: 900px) 340px, 60vw"
+        formats={['avif', 'webp']}
+        quality={82}
+      />
+    </figure>
+    <div class="cell about-copy">
+      <h2>{offer.section8.heading}</h2>
+      <p>{offer.section8.opening}</p>
+      {paragraphs(offer.section8.turn).map((p) => <p>{p}</p>)}
+      {paragraphs(offer.section8.middle).map((p) => <p>{p}</p>)}
+      {paragraphs(offer.section8.closing).map((p) => <p>{p}</p>)}
+    </div>
+    {offer.section8.beliefs.length > 0 && (
+      <div class="cell believe-box">
+        <h3 class="believe">{offer.section8.beliefsHeading}</h3>
+        <ul class="takes-list" role="list">
+          {offer.section8.beliefs.map((b) => <li><Arrow /><p><b>{b.lead}</b> {b.body}</p></li>)}
+        </ul>
       </div>
+    )}
+   </div>
+  </section>
 
-      <style>
-        .engagement-tile::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 2px;
-          background-color: var(--color-accent);
-          transform-origin: left;
-          transition: transform 0.4s ease;
-        }
-        .engagement-tile:hover::before {
-          transform: scaleX(1.03);
-        }
-        .tile-numeral {
-          position: absolute;
-          top: 0.9rem;
-          right: 1.1rem;
-          font-family: var(--font-heading);
-          font-size: 0.75rem;
-          font-weight: 400;
-          letter-spacing: 0.08em;
-          color: var(--color-accent);
-          opacity: 0.6;
-        }
-        .tile-label {
-          font-family: var(--font-heading);
-          font-size: 1.5rem;
-          font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.01em;
-          color: var(--color-anchor);
-          margin-top: 0.25rem;
-          margin-bottom: 0.9rem;
-        }
-        html.dark .tile-label {
-          color: var(--color-text);
-        }
-        .tile-body {
-          font-size: 0.95rem;
-          line-height: 1.6;
-          color: var(--color-body);
-        }
-        html.dark .tile-body {
-          color: var(--color-muted);
-        }
-      </style>
+  <!-- ─── 4. How we’d work together (operator-owned: src/content/offer.json) ───
+       The bridge goes up as you scroll, and each step arrives with its stage of the work. -->
+  <section class="ladder">
+    <div class="build" data-build>
+      <div class="build-stage">
+        <h2>{offer.section4.heading}</h2>
+        <Bridge />
+        <ol class="offers">
+          {offer.section4.steps.map((step, i) => (
+            <li class={`o${i + 1}`}>
+              <span class="num" aria-hidden="true">{i + 1}</span>
+              <h3>{step.title}</h3>
+              <p class="meta"><b>{split(step.meta)[0]}</b>{split(step.meta).slice(1).join(' · ')}</p>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 
-  <!-- ─── Contact ─── -->
-  <section id="contact" class="border-t border-subtle">
-    <div class="max-w-3xl mx-auto px-6 py-20 md:py-24">
-      <p class="eyebrow mb-4">Get in touch</p>
-      <h2 class="mb-4">Let's talk.</h2>
-      <p class="mb-10">
-        If anything here resonates with you or you think you might be interested in working together, I'd love to hear from you. Happy to chat over email or schedule a call; just let me know what you prefer.
-      </p>
-      <ContactForm />
+  <!-- ─── 5. Work I’ve done (operator-owned; off the page until a vignette or a second testimonial exists) ─── -->
+  {hasProof && (
+    <section class="proof">
+      <h2>{offer.proof.heading}</h2>
+      <div class="proof-body">
+        {vignettes.map(curlAll).map((v) => <div class="vignette">{paragraphs(v).map((p) => <p>{p}</p>)}</div>)}
+        {testimonials.slice(1).map(curlAll).map((t) => (
+          <figure>
+            <blockquote><p>{t.quote}</p></blockquote>
+            <figcaption>{t.name}{t.role && `, ${t.role}`}</figcaption>
+          </figure>
+        ))}
+        {hasPosts && <p><a href="/writing" class="text-link">Read how I think</a></p>}
+      </div>
+    </section>
+  )}
+
+  <!-- ─── 6. Who this is for ─── -->
+  <section class="fit">
+   <div data-draw class="plan plan-fit">
+    <div class="cell fit-yes">
+      <h2>We’d likely be a good fit if:</h2>
+      <ul>
+        {[
+          "You run an established business that’s too small for a full-time Head of AI but too stretched to keep improvising.",
+          "Your team is already using AI, but it hasn’t changed how the business actually runs.",
+          "You’d do this with real care yourself if you had the time.",
+          "You want the keys and the documentation to everything that gets built, so no agency rate hike or vanished developer can leave you stuck.",
+        ].map((t) => <li><Mark kind="tick" />{t}</li>)}
+      </ul>
+    </div>
+    <div class="cell fit-no">
+      <h2>Probably not a fit if:</h2>
+      <ul>
+        {[
+          "You need a company-wide ERP, or every department switched over at once.",
+          "You need a full crew, or someone on call at all hours.",
+          "Procurement needs industry credentials before we can talk.",
+        ].map((t) => <li><Mark kind="cross" />{t}</li>)}
+      </ul>
+    </div>
+   </div>
+  </section>
+
+  <!-- ─── 5b. Case studies (operator-owned: src/content/offer.json). No client is named. ─── -->
+  {cases.length > 0 && (
+    <section id="work" class="shelf">
+      <div class="shelf-in">
+        <h2>Work I’ve done</h2>
+        <p class="shelf-lead">The names are left out, and the details are real. Open one to read it.</p>
+        <div class="books">
+          {cases.map(curlAll).map((c, i) => (
+            <details class={`book-case b${i % 3 + 1}`} name="work">
+              <summary><span class="cover"><span class="cover-kind">{c.kind}</span><span class="cover-title">{c.title}</span></span></summary>
+              <div class="leaf">
+                <h3>{c.title}</h3>
+                <h4>What was going on</h4><p>{c.before}</p>
+                <h4>What I did</h4><p>{c.work}</p>
+                <h4>What changed</h4><p>{c.after}</p>
+                {c.note && <p class="leaf-note">{c.note}</p>}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ─── 9. Closing (off the live page until the booking link is set) ─── -->
+  {(bookingUrl || showMarks) && (
+    <section id="book" class="book" data-operator-mark={bookingUrl ? undefined : true}>
+      <div data-draw class="plan plan-book">
+        <div class="cell book-head">
+          <h2>Start with <span class="underlined">one hour.<Mark kind="underline" /></span></h2>
+          {bookQuote ? (
+            <figure class="book-quote"><blockquote><p>“{bookQuote.quote}”</p></blockquote><figcaption>{bookQuote.name}{bookQuote.role && `, ${bookQuote.role}`}</figcaption></figure>
+          ) : showMarks && (
+            <figure class="book-quote" data-operator-mark><blockquote><p>“{sampleQuote.quote}”</p></blockquote><figcaption>{sampleQuote.name}, {sampleQuote.role} <em>(made up, preview only)</em></figcaption></figure>
+          )}
+        </div>
+        <div class="cell book-price">
+          <p><b>$250</b> for the first hour</p>
+          {bookingUrl ? <a href={bookingUrl} data-booking class="btn-accent">Book a first hour</a> : <span class="btn-accent">Book a first hour</span>}
+        </div>
+        <div class="cell book-back"><p><b>Money-back guarantee.</b> If it wasn’t worth it to you, I’ll refund it, no questions asked.</p></div>
+        <div class="cell book-credit"><p><b>Credited if we go further.</b> The $250 comes off your next move.</p></div>
+      </div>
+    </section>
+  )}
+
+  <!-- ─── 7. Questions (below the call to action, per Nick’s review) ─── -->
+  <section class="questions">
+    <h2>Questions</h2>
+    <aside id="contact" class="say-hi">
+      <h3>Not ready for a call? Just say hi.</h3>
+      <p>If you have a question I haven’t answered here, or you’d just like to say hello, send me a note. I read every message and reply myself.</p>
+      {/* The form opens in place until there is a Contact page to link to. */}
+      <details class="say-form">
+        <summary><span class="text-link">Send me a note</span></summary>
+        <ContactForm context="home" messagePlaceholder="What’s on your mind?" bare />
+      </details>
+    </aside>
+    <div class="faq">
+      {questions.map((item, i) => (
+        <details open={i === 0}>
+          <summary><h3>{item.q}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c2.200 2.600 4.600 5 7 7 2.300-2.100 4.700-4.500 7-7.200" /></svg></summary>
+          {paragraphs(item.a).map((p) => <p>{p}</p>)}
+        </details>
+      ))}
     </div>
   </section>
+
+</div>
+
+<script>
+  import { mountScenes, mountBuild } from '../scripts/scene';
+  import { mountMotes } from '../scripts/motes';
+  mountMotes();
+  mountScenes();
+  mountBuild();
+  // Pen marks draw once, when seen. Without this script they are simply already drawn.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-draw]').forEach((el) => { el.classList.add('to-draw'); io.observe(el); });
+  }
+</script>
 </BaseLayout>

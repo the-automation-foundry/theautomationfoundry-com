@@ -10,13 +10,13 @@ const posts = (await getCollection('writing', ({ data }) => showDrafts || !data.
   .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
 ---
 
-<BaseLayout title="Writing" description="Short, honest notes from the workbench — AI technique in service of human thriving, written while the learning is still fresh.">
+<BaseLayout title="Writing" description="Short, honest notes on AI technique in service of human thriving, written while the learning is still fresh.">
   <section class="py-20 md:py-28">
     <div class="max-w-3xl mx-auto px-6">
       <p class="eyebrow mb-4">Writing</p>
       <h1 class="mb-6">Learning in public</h1>
       <p class="lead max-w-2xl">
-        Short, honest notes from the workbench — what I'm actually fighting in my AI workflows,
+        Short, honest notes: what I'm actually fighting in my AI workflows,
         what's working, and how it serves the thing that matters: people thriving in their work.
         Each piece ends with a prompt you can take and apply to your own context.
       </p>
@@ -37,7 +37,7 @@ const posts = (await getCollection('writing', ({ data }) => showDrafts || !data.
           />
         ))
       ) : (
-        <p class="text-muted">Posts coming soon.</p>
+        <p class="text-muted">I’m working on the first one now. Leave your email below and I’ll send it to you.</p>
       )}
 
       <div class="mt-16 border-t border-subtle pt-10">

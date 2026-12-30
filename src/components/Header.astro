@@ -3,21 +3,22 @@ import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Nav from './Nav.astro';
 
-// One-page launch (v1): nav renders in dev only, so the Writing section can be
-// reviewed locally without appearing in production. To go public, drop the
-// `import.meta.env.DEV` guard below and enable links in src/components/Nav.astro.
 ---
 
 <header class="w-full border-b border-subtle backdrop-blur-md sticky top-0 z-50" style="background: color-mix(in srgb, var(--color-bg) 88%, transparent);">
-  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
-    <a href="/" class="block leading-none" aria-label="The Automation Foundry — Home">
-      <Logo variant="lockup" theme="light" width={220} class="light-only" />
-      <Logo variant="lockup" theme="dark" width={220} class="dark-only" />
+  <div style="max-width: 86rem; padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);" class="mx-auto py-3 flex items-center justify-between gap-6">
+    <a href="/" class="site-logo block leading-none -ml-1.5" aria-label="The Automation Foundry — Home">
+      <Logo variant="lockup" theme="light" width={172} class="light-only" />
+      <Logo variant="lockup" theme="dark" width={172} class="dark-only" />
     </a>
 
-    <div class="flex items-center gap-3">
-      {import.meta.env.DEV && <Nav />}
+    <div class="flex items-center gap-3 sm:gap-6">
+      <Nav />
       <ThemeToggle />
     </div>
   </div>
 </header>
+
+<style is:global>
+  @media (max-width: 480px) { .site-logo svg { width: 132px; height: auto; } }
+</style>

@@ -1,0 +1,16 @@
+---
+// Hand-drawn marks. Each is a single pen stroke, drawn once when it scrolls into view.
+interface Props { kind: 'circle' | 'underline' | 'tick' | 'cross' | 'arrow'; class?: string }
+const { kind, class: cls = '' } = Astro.props;
+const marks = {
+  circle: { box: '0 0 300 60', d: 'M41 9C17 13 3 21 4 32c2 17 58 24 141 24 90 0 151-8 152-27C298 10 231 3 150 4 92 4 45 8 20 19c-4 2-7 4-9 7' },
+  underline: { box: '0 0 300 20', d: 'M4 12c60-7 130-9 196-7 32 1 64 3 94 6-50-1-108 0-150 5' },
+  tick: { box: '0 0 24 24', d: 'M4 13c2 2 4 4 5 7C12 13 16 8 21 3' },
+  cross: { box: '0 0 24 24', d: 'M4 13c5-2 11-2 16-1' },
+  arrow: { box: '0 0 90 60', d: 'M4 8c14 28 40 42 76 40M66 36c6 4 10 8 15 12-6 2-11 5-16 9' },
+} as const;
+const m = marks[kind];
+---
+<svg class:list={['mark', `mark-${kind}`, cls]} viewBox={m.box} preserveAspectRatio="none" aria-hidden="true" data-draw>
+  <path d={m.d} pathLength="1" />
+</svg>
