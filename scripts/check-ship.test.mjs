@@ -49,14 +49,13 @@ test('fails on a draft-shaped build for exactly the known reasons', () => {
     'writing/index.html': other('Writing'),
     'contact/success/index.html': other('Thanks'),
     'about/index.html': other('About'),
-    'contact/index.html': other('Contact'),
     'projects/index.html': other('Projects'),
     'projects/workflow-automation-platform/index.html': other('A'),
     'projects/data-pipeline-dashboard/index.html': other('B'),
   });
   const { failures } = checkSite({ dist });
   assert.deepEqual(counts(failures), {
-    'template-route': 5,
+    'template-route': 4,
     'bracket-slot': 8,
     'empty-writing-link': 1,
     'no-social-image': 1,

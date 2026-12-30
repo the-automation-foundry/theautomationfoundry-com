@@ -63,6 +63,17 @@ export default config({
         proof: fields.object(
           {
             heading: fields.text({ label: 'Heading' }),
+            cases: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Title on the book' }),
+                kind: fields.text({ label: 'Who it was for', description: 'Never the client’s name unless they agreed.' }),
+                before: fields.text({ label: 'What was going on', multiline: true }),
+                work: fields.text({ label: 'What we did', multiline: true }),
+                after: fields.text({ label: 'What changed', multiline: true }),
+                note: fields.text({ label: 'Small print' }),
+              }),
+              { label: 'Case studies', itemLabel: (props) => props.fields.title.value },
+            ),
             vignettes: fields.array(fields.text({ label: 'Vignette', multiline: true }), {
               label: 'Vignettes',
               itemLabel: (props) => props.value.slice(0, 60),

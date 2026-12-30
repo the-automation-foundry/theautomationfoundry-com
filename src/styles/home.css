@@ -153,6 +153,10 @@ html.dark .moon { display: block; position: absolute; left: 71%; top: -3%; width
 .home .now-note { max-width: none; }
 .home .now-col h3 { font-size: 1.6rem; margin: 0 0 .7rem; }
 .home .now-col p { margin: 0; }
+.home .now-col > p:first-of-type { color: var(--color-text); font-weight: 600; }
+.home .now-col ul { list-style: none; margin: .9rem 0; padding: 0; display: grid; gap: .55rem; }
+.home .now-col li { position: relative; padding-left: 1.3rem; line-height: 1.55; }
+.home .now-col li::before { content: ''; position: absolute; left: 0; top: .72em; width: .6rem; height: 2px; background: var(--color-copper); }
 .home .now-col { grid-column: 1/-1; }
 @media (min-width: 900px) {
   .home .plan-now > .now-col { grid-column: span 4; }
@@ -300,6 +304,32 @@ html.dark .offers { --card: rgb(27 42 49/.88); }
 @media (max-width: 760px) {
   .building .build .build-scene { --sh: max(113vw,46svh); }
 }
+/* One frosted sheet with its border lines run past the corners, the same as the footer. */
+.home .offers { --f: 245 243 236; isolation: isolate; }
+html.dark .home .offers { --f: 27 42 49; }
+.offers::before { content: ''; position: absolute; z-index: -1; inset: 0 var(--gut); background: var(--grain) 0 0 / 220px, rgb(var(--f) / .74); -webkit-backdrop-filter: blur(9px) saturate(1.1); backdrop-filter: blur(9px) saturate(1.1); }
+.offers::after { --o: calc(var(--gut) * .42); --l: linear-gradient(var(--hair), var(--hair)); content: ''; position: absolute; z-index: -1; pointer-events: none; inset: calc(var(--o) * -1) calc(var(--gut) - var(--o)); background: var(--l) 0 var(--o) / 100% 1px, var(--l) 0 calc(100% - var(--o)) / 100% 1px, var(--l) var(--o) 0 / 1px 100%, var(--l) calc(100% - var(--o)) 0 / 1px 100%; background-repeat: no-repeat; }
+.home .offers li { background: none; border: 0; padding: clamp(1.4rem, 2.4vw, 2.25rem); }
+.home .offers .num { position: static; display: block; width: auto; height: auto; margin-bottom: .7rem; background: none; border-radius: 0; color: var(--color-primary); font-family: var(--font-heading); font-size: 2.6rem; font-weight: 400; line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums; }
+.building .offers::after { --l: linear-gradient(var(--color-primary), var(--color-primary)); filter: drop-shadow(0 0 1px rgb(var(--f))) drop-shadow(0 0 1px rgb(var(--f))); }
+@media (min-width: 1101px) {
+  .home .offers li + li { border-left: 1px solid var(--hair); }
+  /* The sheet is clipped on its own layers, because a clip on the list would switch off the frosting. */
+  .building .home .offers { clip-path: none; --cut: calc(1 - (var(--k1) + var(--k2) + var(--k3)) / 3); }
+  .building .offers::before { clip-path: inset(0 calc(100% * var(--cut)) 0 0); }
+  .building .offers::after { clip-path: inset(0 calc((100% - 2 * var(--o)) * var(--cut) + var(--o) * min(1, var(--cut) * 40)) 0 0); }
+  .building .home .offers li { clip-path: inset(0 calc(100% * (1 - var(--kn))) 0 0); }
+  .building .offers .o1 { --kn: var(--k1); }
+  .building .offers .o2 { --kn: var(--k2); }
+  .building .offers .o3 { --kn: var(--k3); }
+}
+@media (max-width: 1100px) {
+  html:not(.building) .home .offers { gap: 0; }
+  html:not(.building) .home .offers li + li { border-top: 1px solid var(--hair); }
+  .building .home .offers { width: min(100%, 34rem + 2 * var(--gut)); align-items: start; }
+  .building .offers::before, .building .offers::after { opacity: clamp(0, (var(--p) - .05) / .06, 1); }
+}
+
 .home > .ladder { max-width: 77rem; padding-inline: var(--gut); }
 .home .ladder .meta { margin: 0.35rem 0 0.9rem; font-weight: 500; font-size: 0.95rem; color: var(--color-primary); }
 
@@ -326,13 +356,11 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 .fit .mark-cross path { stroke: var(--color-body-light); stroke-width: 2; }
 
 /* 8. About */
-.home .portrait.cell { position: relative; overflow: hidden; }
-.home .portrait img { object-fit: cover; object-position: 50% 20%; }
-@media (min-width: 900px) {
-  .home .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-}
+.home .portrait.cell { position: relative; overflow: hidden; background: linear-gradient(#dfe5e4, #f1efe8); min-height: 30rem; }
+.portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home .portrait img { position: absolute; left: 50%; bottom: 0; width: auto; height: 80%; max-width: none; max-height: none; transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
 @media (max-width: 899px) {
-  .home .portrait img { max-height: none; height: auto; aspect-ratio: 1/1.05; }
+  .home .portrait.cell { min-height: 0; aspect-ratio: 1/1.05; }
 }
 .home .portrait.cell { padding: 0 !important; }
 .takes-list { list-style: none; margin: 0; padding: 0; }
@@ -371,6 +399,39 @@ html.dark .home .fit-no { box-shadow: inset 0 0 0 100vmax rgb(0 0 0/.1); }
 .home :is(.book-back, .book-credit) b { font-weight: 600; color: var(--color-text); }
 .home .book-price p { font-family: var(--font-heading); color: var(--color-text); }
 .home .book-price b { display: block; font-weight: 400; font-size: 2.4rem; line-height: 1.15; }
+
+/* 5b. Case studies: cloth-bound books on a dark desk. A flat first version; the 3D look is being settled separately. */
+.home > .shelf { max-width: none; margin-block: clamp(1rem, 2vw, 1.75rem) clamp(2.6rem, 5vw, 4.5rem); background: #23404d url('/terrain/paper.webp') 0 0 / 256px; background-blend-mode: multiply; scroll-margin-top: 4rem; }
+html.dark .home > .shelf { background: #14222a; }
+.shelf-in { max-width: calc(86rem - 2 * var(--gut)); margin-inline: auto; }
+.home .shelf h2, .home .shelf .shelf-lead { color: #f5f3ec; }
+.home .shelf .shelf-lead { margin: .6rem 0 0; opacity: .86; }
+.books { display: grid; gap: 2rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(1.75rem, 3vw, 2.75rem); align-items: start; }
+.book-case summary { list-style: none; cursor: pointer; }
+.book-case summary::-webkit-details-marker { display: none; }
+.cover { --cloth: #a9501f; position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 19rem; padding: 1.7rem 1.6rem 1.7rem 2.5rem; border-radius: 2px 5px 5px 2px; color: #fbf3e4; background: linear-gradient(90deg, rgb(0 0 0 / .28), transparent 5%, rgb(0 0 0 / .22) 7.5%, rgb(255 255 255 / .1) 8.6%, transparent 13%), repeating-linear-gradient(0deg, rgb(255 255 255 / .045) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 3px), var(--cloth); box-shadow: 4px 4px 0 #e9e2d0, 5px 5px 0 #b9b19c, 14px 20px 30px rgb(0 0 0 / .38); transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s; }
+.b2 .cover { --cloth: #3f6a48; }
+.b3 .cover { --cloth: #2f6079; }
+.book-case summary:hover .cover { transform: translateY(-6px); box-shadow: 4px 4px 0 #e9e2d0, 5px 5px 0 #b9b19c, 18px 30px 40px rgb(0 0 0 / .42); }
+.book-case summary:focus-visible { outline: 2px solid #f5f3ec; outline-offset: 8px; }
+.cover-kind { font-size: .95rem; }
+.cover-title { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.15; text-wrap: balance; text-shadow: 0 1px 0 rgb(0 0 0 / .45), 0 -1px 0 rgb(255 255 255 / .16); }
+.leaf { margin-top: 1.4rem; padding: 1.5rem 1.6rem; background: #fbfaf6; }
+html.dark .leaf { background: var(--color-surface); }
+.home .leaf h3 { margin: 0 0 1rem; }
+.home .leaf h4 { margin: 1rem 0 .2rem; font-size: .95rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.home .leaf p { margin: 0; font-size: 1rem; line-height: 1.6; }
+.home .leaf .leaf-note { margin-top: 1rem; font-size: .92rem; color: var(--color-body-light); }
+@media (min-width: 900px) {
+  .books { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* An opened book takes the row: cover on the left, story on the right. */
+  .book-case[open] { grid-column: 1 / -1; order: -1; }
+  .book-case[open] summary { float: left; width: calc((100% - 2 * clamp(1.5rem, 3vw, 3rem)) / 3); }
+  .book-case[open] .leaf { margin: 0 0 0 calc((100% - 2 * clamp(1.5rem, 3vw, 3rem)) / 3 + clamp(1.5rem, 3vw, 3rem)); min-height: 19rem; padding: 2rem 2.4rem; }
+  .book-case[open] .leaf p { max-width: 44rem; }
+}
+@media (max-width: 899px) { .cover { min-height: 13rem; } }
+@media (prefers-reduced-motion: reduce) { .cover { transition: none; } .book-case summary:hover .cover { transform: none; } }
 
 /* 7. Questions, and say hi */
 .questions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; }

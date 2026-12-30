@@ -8,11 +8,14 @@ import { resolve } from 'node:path';
 
 interface Point { lead: string; body: string }
 
+/** A client story with nothing in it that names the client. */
+export interface Case { title: string; kind: string; before: string; work: string; after: string; note?: string }
+
 export interface OfferContent {
   bookingUrl: string | null;
   section3: { optionsHeading: string; options: { title: string; body: string }[]; modelHeading: string; modelAside: string; anyHeading: string; any: Point[]; meHeading: string; me: Point[] };
   section4: { heading: string; steps: { title: string; meta: string; body: string }[] };
-  proof: { heading: string; vignettes: string[]; testimonials: { quote: string; name: string; role: string }[] };
+  proof: { cases?: Case[]; heading: string; vignettes: string[]; testimonials: { quote: string; name: string; role: string }[] };
   section8: { heading: string; opening: string; turn: string; middle: string; closing: string; beliefsHeading: string; beliefs: Point[] };
 }
 
@@ -46,6 +49,7 @@ const previewTestimonial =
 
 export const testimonials: OfferContent['proof']['testimonials'] =
   [...previewTestimonial, ...(offer.proof?.testimonials ?? [])].filter((t) => filled(t?.quote) && filled(t?.name));
+export const cases = (offer.proof?.cases ?? []).filter((c) => filled(c?.title) && filled(c?.before));
 export const hasProof = vignettes.length > 0 || testimonials.length > 1;   // the first one sits by the booking box
 
 // Operator marks show in local dev and on preview deploys, never in a

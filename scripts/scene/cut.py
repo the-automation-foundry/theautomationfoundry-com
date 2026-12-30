@@ -87,7 +87,7 @@ def span():
     # where rock stands in front of the masonry: a ragged line up the outer edge, and across the foot
     ro=446+noise(H,7,2.6)+noise(H,1.3,.8); rr=1494+noise(H,7,2.6)+noise(H,1.3,.8)
     # the foot follows the gravel bank, a few pixels above the waterline of art/gap.webp
-    fl=np.interp(np.arange(W),[380,473,577,667,1260,1357,1493],[898,885,868,858,875,882,897])+noise(W,9,1.6)+noise(W,1.5,.8)
+    fl=np.interp(np.arange(W),[380,473,577,667,1260,1357,1493],[898,885,868,858,875,880,890])+noise(W,9,1.6)+noise(W,1.5,.8)
     Y,X=np.mgrid[0:H,0:W]
     front=(Y>fl[None,:])
     DAYGAP=A(Image.open(f'{OUT}/gap-1920.avif').convert('RGBA'))

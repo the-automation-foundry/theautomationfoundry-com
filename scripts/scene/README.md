@@ -40,6 +40,8 @@ Each plate has a `-night` twin repainted from the day one. The day outline cuts 
 
 **The road** (references: the gap with a plain tan band painted along both bluff tops, then the same with the bridge laid over). The band, 45.5 to 48 percent down, shows where a ROAD goes. Finish it in the same engraving hand, exactly in that band, level: a pale gravel carriage road that leaves the bluff edge straight and level, then bends gently back and disappears into a natural opening in the woods. Two faint wheel tracks, a thin grassy verge. The woods stand BEHIND the road, trunks visible just above its far edge. Under its near edge the cliff begins with a clean ledge of cap rock. Everything else stays exactly as it is. [style]
 
+**The two banks** (references: the gap above, `whole`). The plate in use is a redraw of the gap, because the first one mirrored the left bank on the right. It asked to keep the framing, both bluff tops and edges, the ridges and the waterline, and to redraw the right bank as different ground: a lower, uneven treeline, a cliff with different fractures, one broken ledge and a talus slope. It also asked for ONE road on each bluff, nothing forking, dead level and straight up to the edge, its two ruts parallel and unbroken, with no curve or trees within 8 percent of the width of the edge.
+
 The road has to meet the bridge deck, at y 521 of 1088. The roadside stones the model drew were painted out by hand, because at night they read as parked cars.
 
 `cut.py` seats the piers on this plate's gravel bank, so new gap art needs its foot line (`fl`) and leafy corners (`_s`) set again.
