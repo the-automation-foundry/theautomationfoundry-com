@@ -5,8 +5,6 @@ interface Props {
   width?: number;
   class?: string;
   ariaLabel?: string;
-  /** Overrides the hatch in the overlap; the footer uses Copper on light. */
-  hatch?: string;
 }
 
 const {
@@ -15,16 +13,15 @@ const {
   width,
   class: className = '',
   ariaLabel = 'The Automation Foundry',
-  hatch,
 } = Astro.props;
 
 // Stroke + hatch colors per the brand guide:
-// - On light bg: Ink stroke, Current hatch
+// - On light bg: Ink stroke, Copper hatch
 // - On dark bg:  Limestone stroke, Copper hatch
 // - On primary:  Limestone stroke, Copper hatch
 const isLightBg = theme === 'light';
 const strokeColor = isLightBg ? '#262B2E' : '#F0EFEB';
-const hatchColor = hatch ?? (isLightBg ? '#4E6A78' : '#BF7E4A');
+const hatchColor = '#BF7E4A';
 const wordmarkColor = isLightBg ? '#262B2E' : '#F0EFEB';
 const badgeColor = isLightBg ? '#4E6A78' : '#BF7E4A';
 const badgeTextColor = isLightBg ? '#F0EFEB' : '#262B2E';
